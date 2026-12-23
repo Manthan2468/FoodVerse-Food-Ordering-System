@@ -94,7 +94,7 @@ pip install django pillow
 ### 4. Configure environment variables (`.env`)
 Create a `.env` file in the project root (next to `manage.py`):
 ```env
-EMAIL_HOST_USER=food.verse.india.official@gmail.com
+EMAIL_HOST_USER=your-Email-Address
 EMAIL_HOST_PASSWORD=your-16-char-google-app-password
 ```
 > Use a **Google App Password** (requires 2-Step Verification enabled). If `EMAIL_HOST_PASSWORD` is left blank, Django prints verification emails and links in your terminal.
