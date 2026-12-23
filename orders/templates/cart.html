@@ -3,86 +3,132 @@
 
 {% block body %}
 
-<section class="cart-page">
-<div class="container-sub">
+<section class="fv-cart-page">
+  <div class="fv-cart-container">
 
-    <!-- Page Header -->
-    <div class="section-header">
-        <h2>Your Cart</h2>
-        <p>Review your delicious selections before checkout</p>
+    <!-- Header -->
+    <div class="fv-cart-header">
+      <span class="fv-cart-badge">🛒 Shopping Cart</span>
+      <h1>Your Cart</h1>
+      <p>
+        {% if cart_items %}
+          {{ total_quantity }} item{{ total_quantity|pluralize }} ready — review your selections before checkout
+        {% else %}
+          Review your delicious selections before checkout
+        {% endif %}
+      </p>
     </div>
 
     {% if cart_items %}
 
-    <div class="cart-wrapper">
-        <!-- LEFT: Cart Items -->
-        <div class="cart-items">
-            {% for item in cart_items %}
-            <div class="cart-card">
-                <div class="cart-image">
-                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
-                </div>
-                <div class="cart-info">
-                    <h3>{{ item.product.name }}</h3>
-                    <p>{{ item.product.description|truncatewords:15 }}</p>
-                    <div class="item-meta">
-                        <span class="price">₹{{ item.product.price }}</span>
-                    </div>
-                </div>
-                <div class="quantity-box">
-                    <a href="{% url 'decrease_quantity' item.id %}" class="qty-btn">-</a>
-                    <span>{{ item.quantity }}</span>
-                    <a href="{% url 'increase_quantity' item.id %}" class="qty-btn">+</a>
-                </div>
-                <div class="subtotal-box">
-                    <h4>₹{{ item.total_price }}</h4>
-                    <a href="{% url 'remove_item' item.id %}" class="remove-btn">Remove</a>
-                </div>
+    <!-- Free Delivery Progress Banner -->
+    <div class="fv-delivery-banner{% if delivery_charges == 0 %} is-free{% endif %}">
+      {% if delivery_charges == 0 %}
+        <div class="fv-delivery-text">
+          <span>🎉 Awesome! You unlocked <strong>FREE Delivery</strong> on this order.</span>
+        </div>
+      {% else %}
+        <div class="fv-delivery-text">
+          <span>Add <strong>₹{{ free_delivery_remaining|floatformat:0 }}</strong> more to unlock <strong>FREE Delivery</strong>!</span>
+          <span class="fv-delivery-pct">{{ free_delivery_pct }}%</span>
+        </div>
+        <div class="fv-delivery-track">
+          <div class="fv-delivery-fill" style="width: {{ free_delivery_pct }}%;"></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="fv-cart-grid">
+
+      <!-- LEFT: Cart Items -->
+      <div class="fv-cart-items">
+        {% for item in cart_items %}
+        <article class="fv-cart-card">
+
+          <div class="fv-cart-img">
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+          </div>
+
+          <div class="fv-cart-info">
+            <span class="fv-cart-meta">{{ item.product.category.name }} • {{ item.product.restaurant.name }}</span>
+            <h3>{{ item.product.name }}</h3>
+            <p class="fv-cart-desc">{{ item.product.description|truncatewords:12 }}</p>
+            <span class="fv-cart-unit-price">₹{{ item.product.price }} each</span>
+          </div>
+
+          <div class="fv-cart-controls">
+            <div class="fv-qty-box">
+              <a href="{% url 'decrease_quantity' item.id %}" class="fv-qty-btn" aria-label="Decrease quantity">−</a>
+              <span class="fv-qty-val">{{ item.quantity }}</span>
+              <a href="{% url 'increase_quantity' item.id %}" class="fv-qty-btn" aria-label="Increase quantity">+</a>
             </div>
-            {% endfor %}
+
+            <div class="fv-item-right">
+              <strong class="fv-item-subtotal">₹{{ item.total_price|floatformat:2 }}</strong>
+              <a href="{% url 'remove_item' item.id %}"
+                 class="fv-remove-btn"
+                 onclick="return confirm('Remove {{ item.product.name|escapejs }} from your cart?');">
+                Remove
+              </a>
+            </div>
+          </div>
+
+        </article>
+        {% endfor %}
+      </div>
+
+      <!-- RIGHT: Order Summary -->
+      <aside class="fv-summary-card">
+        <h3>Order Summary</h3>
+
+        <div class="fv-summary-row">
+          <span>Subtotal ({{ total_quantity }} item{{ total_quantity|pluralize }})</span>
+          <strong>₹{{ subtotal|floatformat:2 }}</strong>
         </div>
 
-        <!-- RIGHT: Order Summary -->
-        <div class="order-summary">
-            <div class="summary-card">
-                <h3>Order Summary</h3>
-                <div class="summary-row">
-                    <span>Subtotal</span>
-                    <span>₹{{ subtotal|floatformat:2 }}</span>
-                </div>
-                <div class="summary-row">
-                    <span>Delivery Fee</span>
-                    <span>₹{{ delivery_charges }}</span>
-                </div>
-                <div class="summary-row">
-                    <span>Tax</span>
-                    <span>₹{{ tax|floatformat:2 }}</span>
-                </div>
-                <div class="summary-row total-row">
-                    <span>Total</span>
-                    <span>₹{{ grand_total|floatformat:2 }}</span>
-                </div>
-                <a href="{% url 'checkout' %}" class="checkout-btn">Proceed To Checkout</a>
-                <a href="{% url 'menu' %}" class="continue-btn">Continue Shopping</a>
-            </div>
+        <div class="fv-summary-row">
+          <span>Delivery Fee</span>
+          <strong class="{% if delivery_charges == 0 %}fv-free-text{% endif %}">
+            {% if delivery_charges == 0 %}Free{% else %}₹{{ delivery_charges|floatformat:2 }}{% endif %}
+          </strong>
         </div>
+
+        <div class="fv-summary-row">
+          <span>GST / Tax (5%)</span>
+          <strong>₹{{ tax|floatformat:2 }}</strong>
+        </div>
+
+        <div class="fv-summary-divider"></div>
+
+        <div class="fv-summary-row fv-summary-total">
+          <span>Grand Total</span>
+          <strong>₹{{ grand_total|floatformat:2 }}</strong>
+        </div>
+
+        <a href="{% url 'checkout' %}" class="fv-checkout-btn">Proceed To Checkout →</a>
+        <a href="{% url 'menu' %}" class="fv-continue-btn">Continue Shopping</a>
+      </aside>
+
     </div>
 
     {% else %}
 
-    <!-- Empty Cart Section -->
-    <div class="empty-cart">
-        <div class="empty-cart-box">
-            <img src="{% static 'images/empty-cart.png' %}" alt="Empty Cart">
-            <h2>No Food Items In Cart</h2>
-            <p>Your cart is empty. Add delicious dishes from our menu and place your first order.</p>
-            <a href="{% url 'menu' %}" class="shop-btn">Browse Menu</a>
-        </div>
+    <!-- Empty Cart State -->
+    <div class="fv-empty-cart">
+      <div class="fv-empty-img-wrap">
+        <img src="{% static 'Images/empty-cart.png' %}" alt="Empty Cart">
+      </div>
+      <h2>Your Cart Is Empty</h2>
+      <p>Looks like you haven't added any dishes yet. Explore our fresh menu and add your favorites!</p>
+      <div class="fv-empty-actions">
+        <a href="{% url 'menu' %}" class="fv-checkout-btn">Browse Menu →</a>
+        <a href="{% url 'restaurant' %}" class="fv-continue-btn">Explore Restaurants</a>
+      </div>
     </div>
 
     {% endif %}
 
-</div>
+  </div>
 </section>
 
 {% endblock %}

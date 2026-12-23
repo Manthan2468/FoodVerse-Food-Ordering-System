@@ -2,7 +2,7 @@
 {% block body %}
 
 {% load static %}
-<link rel="stylesheet" href="{% static 'css/home_main_css.css' %}">
+<link rel="stylesheet" href="{% static 'css/home_main_css.css' %}?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
@@ -28,20 +28,22 @@
       </p>
 
       <div class="home-tags-row">
-        <span class="home-tag home-tag-active">🍕 Pizza</span>
-        <span class="home-tag">🍔 Burgers</span>
-        <span class="home-tag">🍣 Sushi</span>
-        <span class="home-tag">🥗 Salads</span>
-        <span class="home-tag">🍜 Noodles</span>
+        {% for cat in hero_categories %}
+          <a href="{% url 'product_list' cat.id %}" class="home-tag{% if forloop.first %} home-tag-active{% endif %}">
+            {{ cat.emoji }} {{ cat.name }}
+          </a>
+        {% empty %}
+          <a href="{% url 'menu' %}" class="home-tag home-tag-active">🍽️ All Items</a>
+        {% endfor %}
       </div>
 
-      <div class="home-search-box">
+      <form method="GET" action="{% url 'menu' %}" class="home-search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
         </svg>
-        <input type="text" placeholder="Search for dishes, restaurants..." />
-        <button class="home-search-btn">Find Food</button>
-      </div>
+        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search for dishes, categories, restaurants..." />
+        <button type="submit" class="home-search-btn">Find Food</button>
+      </form>
 
       <div class="home-stats-row">
         <div class="home-stat-item">
@@ -64,11 +66,10 @@
     <!-- RIGHT -->
     <div class="home-hero-visual">
       <div class="home-dish-circle">
-        <div class="home-float-food">🍕</div>
-        <div class="home-float-food">🍔</div>
-        <div class="home-float-food">🥗</div>
-        <div class="home-float-food">🍣</div>
-        <div class="home-main-dish">🍝</div>
+        {% for cat in hero_categories|slice:":4" %}
+          <div class="home-float-food" title="{{ cat.name }}">{{ cat.emoji }}</div>
+        {% endfor %}
+        <div class="home-main-dish">{% if hero_categories %}{{ hero_categories.0.emoji }}{% else %}🍽️{% endif %}</div>
       </div>
 
       <!-- Delivery card -->
@@ -105,11 +106,9 @@
     {% endfor %}
   </div>
 
-  <div class="home-btn-wrap">
-    <a href="/category/" class="home-primary-btn">
-      View All Categories →
-    </a>
-  </div>
+    <div class="home-btn-wrap">
+      <a href="/category/" class="home-primary-btn">View All Categories →</a>
+    </div>
 </section>
 
 
@@ -133,7 +132,7 @@
           <p class="home-restaurant-text">{{ pop_item.restaurant.name }} - {{ pop_item.restaurant.location }}</p>
           <div class="home-price-row">
             <span class="home-price">₹ {{ pop_item.price }}</span>
-            <button class="home-add-btn">Add +</button>
+            <a href="{% url 'add_item_cart' pop_item.id %}" class="home-add-btn text-decoration-none">Add +</a>
           </div>
         </div>
       </div>
@@ -246,38 +245,40 @@
     </div>
 
     <div class="home-testimonial-grid">
-      <div class="home-testimonial-card">
-        <p>"Amazing service! Food arrived hot and fresh. Highly recommend!"</p>
-        <div class="home-user-box">
-          <img src="https://i.pravatar.cc/100?img=1" alt="Rahul Sharma">
-          <div>
-            <h4>Rahul Sharma</h4>
-            <span>⭐⭐⭐⭐⭐</span>
-          </div>
+      {% for rev in latest_reviews %}
+      <article class="home-testimonial-card">
+        <div class="home-review-top">
+          <span class="home-review-rest">🍴 {{ rev.restaurant.name }}</span>
+          <span class="home-review-date">{{ rev.created_at|date:"d M Y" }}</span>
         </div>
-      </div>
 
-      <div class="home-testimonial-card">
-        <p>"Great variety of restaurants and super fast delivery!"</p>
-        <div class="home-user-box">
-          <img src="https://i.pravatar.cc/100?img=2" alt="Anjali Patel">
-          <div>
-            <h4>Anjali Patel</h4>
-            <span>⭐⭐⭐⭐⭐</span>
-          </div>
-        </div>
-      </div>
+        <p>"{{ rev.review_message|truncatechars:190 }}"</p>
 
-      <div class="home-testimonial-card">
-        <p>"Easy to use app and secure payment options. Loved it!"</p>
         <div class="home-user-box">
-          <img src="https://i.pravatar.cc/100?img=3" alt="Amit Verma">
+          <div class="home-avatar-initial">
+            {{ rev.user.get_full_name|default:rev.user.username|slice:":1"|upper }}
+          </div>
           <div>
-            <h4>Amit Verma</h4>
-            <span>⭐⭐⭐⭐⭐</span>
+            <h4>{{ rev.user.get_full_name|default:rev.user.username }}</h4>
+            <div class="home-review-stars" aria-label="{{ rev.rating }} out of 5 stars">
+              {% for i in "12345" %}
+                {% if forloop.counter <= rev.rating %}
+                  <span class="home-star-filled">★</span>
+                {% else %}
+                  <span class="home-star-empty">★</span>
+                {% endif %}
+              {% endfor %}
+              <small>({{ rev.rating }}/5)</small>
+            </div>
           </div>
         </div>
+      </article>
+      {% empty %}
+      <div class="home-testimonial-card home-testimonial-empty">
+        <p>No customer reviews yet. Order your favorite meal and be the first to share your experience!</p>
+        <a href="{% url 'menu' %}" class="home-primary-btn">Explore Menu →</a>
       </div>
+      {% endfor %}
     </div>
   </div>
 </section>

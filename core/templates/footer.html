@@ -1,85 +1,93 @@
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-    <link rel="stylesheet" href="{% static 'css/footer.css' %}">
-</head>
-<body>
+<link rel="stylesheet" href="{% static 'css/footer.css' %}?v=4">
 
 <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-container">
+<footer class="footer">
+  <div class="footer-container">
 
-      <!-- Column 1: Brand & About -->
-      <div class="footer-column">
-        <h3 class="footer-logo">🍔 FoodHub</h3>
-        <p>Delivering delicious food to your doorstep in minutes.</p>
-        <div class="app-links">
-          <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play"></a>
-          <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store"></a>
-        </div>
-      </div>
-
-      <!-- Column 2: Quick Links -->
-      <div class="footer-column">
-        <h4>Quick Links</h4>
-        <ul>
-          <li><a href="/">Home</a></li>
-          <li><a href="/restaurant/">Restaurants</a></li>
-          <li><a href="#">Track Order</a></li>
-          <li><a href="#">Offers</a></li>
-        </ul>
-      </div>
-
-      <!-- Column 3: Support -->
-      <div class="footer-column">
-        <h4>Support</h4>
-        <ul>
-          <li><a href="#">Help Center</a></li>
-          <li><a href="/contact/">Contact Us</a></li>
-          <li><a href="#">FAQs</a></li>
-          <li><a href="#">Delivery Zones</a></li>
-        </ul>
-      </div>
-
-      <!-- Column 4: Legal & Company -->
-      <div class="footer-column">
-        <h4>Company</h4>
-        <ul>
-          <li><a href="/about/">About Us</a></li>
-          <li><a href="#">Careers</a></li>
-          <li><a href="#">Blog</a></li>
-          <li><a href="#">Terms & Conditions</a></li>
-          <li><a href="#">Privacy Policy</a></li>
-        </ul>
-      </div>
-
-      <!-- Column 5: Contact -->
-      <div class="footer-column">
-        <h4>Contact Us</h4>
-        <ul class="contact-info">
-          <li>📍 123 Food Street, Ahmedabad, Gujarat</li>
-          <li>📞 +91 98765 43210</li>
-          <li>✉️ support@foodhub.in</li>
-        </ul>
+    <!-- Column 1: Brand & About -->
+    <div class="footer-column footer-brand">
+      <h3 class="footer-logo">🍽️ Food<span>Verse</span></h3>
+      <p>Delivering delicious, fresh food from your favorite local restaurants straight to your doorstep in minutes.</p>
+      <div class="app-links">
+        <a href="#" aria-label="Google Play">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Google Play">
+        </a>
+        <a href="#" aria-label="App Store">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg" alt="App Store">
+        </a>
       </div>
     </div>
 
-    <!-- Bottom Bar -->
-    <div class="footer-bottom">
-      <div class="footer-bottom-content">
-        <p>&copy; 2026 FoodHub. All rights reserved.</p>
-        <div class="social-links">
-          <a href="#" class="social-icon">𝕏</a>
-          <a href="#" class="social-icon">📘</a>
-          <a href="#" class="social-icon">📷</a>
-          <a href="#" class="social-icon">▶️</a>
-        </div>
+    <!-- Column 2: Quick Links -->
+    <div class="footer-column">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/menu/">Menu</a></li>
+        <li><a href="/restaurant/">Restaurants</a></li>
+        <li><a href="/my_orders/">My Orders</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Support -->
+    <div class="footer-column">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="/review_list">My Reviews</a></li>
+        <li><a href="/contact/">Contact Us</a></li>
+        <li><a href="/faqs/">FAQs</a></li>
+        <li><a href="/delivery-zones/">Delivery Zones</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 4: Company -->
+    <div class="footer-column">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="/about/">About Us</a></li>
+        <li><a href="/terms-and-conditions/">Terms &amp; Conditions</a></li>
+        <li><a href="/privacy-policy/">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 5: Contact -->
+    <div class="footer-column">
+      <h4>Contact Us</h4>
+      <ul class="footer-contact-info">
+        <li>
+          <a href="https://www.google.com/maps/search/?api=1&query=Surat,+Gujarat,+India" target="_blank" rel="noopener noreferrer">
+            <span class="footer-contact-icon" aria-hidden="true">📍</span>
+            <span class="footer-contact-text">Surat, Gujarat, India</span>
+          </a>
+        </li>
+        <li>
+          <a href="tel:+917990146809">
+            <span class="footer-contact-icon" aria-hidden="true">📞</span>
+            <span class="footer-contact-text">+91 7990146809</span>
+          </a>
+        </li>
+        <li>
+          <a href="mailto:food.verse.india.official@gmail.com">
+            <span class="footer-contact-icon" aria-hidden="true">✉️</span>
+            <span class="footer-contact-text">food.verse.india.official@gmail.com</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="footer-bottom">
+    <div class="footer-bottom-content">
+      <p>&copy; 2026 <span>FoodVerse</span>. All rights reserved.</p>
+      <div class="social-links">
+        <a href="#" class="social-icon" aria-label="X">𝕏</a>
+        <a href="#" class="social-icon" aria-label="Facebook">📘</a>
+        <a href="#" class="social-icon" aria-label="Instagram">📷</a>
+        <a href="#" class="social-icon" aria-label="YouTube">▶️</a>
       </div>
     </div>
-  </footer>
-
-</body>
-</html>
+  </div>
+</footer>

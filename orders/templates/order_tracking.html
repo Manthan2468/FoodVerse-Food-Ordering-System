@@ -3,129 +3,187 @@
 
 {% block body %}
 
-<div class="tracking-container">
+<section class="track-page">
+    <div class="track-container">
 
-    <div class="tracking-header">
-        <h1>Track Your Order</h1>
-        <p>Order #{{ order.id }}</p>
-    </div>
+        <!-- Header -->
+        <div class="track-header">
+            <span class="track-badge">
+                {% if order.is_cancelled or order.order_status == 'Cancelled' %}
+                    ❌ Order Cancelled
+                {% elif order.order_status == 'Delivered' %}
+                    ✅ Order Delivered
+                {% else %}
+                    🛵 Live Order Tracking
+                {% endif %}
+            </span>
+            <h1>Track Your Order</h1>
+            <p>Order <strong>#{{ order.id }}</strong> • Placed on {{ order.order_date|date:"d M Y, h:i A" }}</p>
+        </div>
 
-    <div class="tracking-card">
+        <!-- Restaurant & Status Card -->
+        <div class="track-card track-rest-card">
+            <div class="track-rest-info">
+                <img src="{{ order.restaurant.image.url }}" alt="{{ order.restaurant.name }}" class="track-rest-img">
+                <div>
+                    <h2>{{ order.restaurant.name }}</h2>
+                    <p class="track-rest-meta">
+                        📍 {{ order.restaurant.location }} &nbsp;•&nbsp;
+                        ⏱ {{ order.restaurant.time_to_deliver }} &nbsp;•&nbsp;
+                        💳 {{ order.get_payment_method_display }}
+                    </p>
+                </div>
+            </div>
 
-        <div class="restaurant-box">
-            <h2>{{ order.restaurant.name }}</h2>
-            <span class="status {{ order.order_status|lower }}">
+            <span class="mo-status mo-status-{{ order.order_status|slugify }}">
                 {{ order.order_status }}
             </span>
         </div>
 
-        <div class="timeline">
+        <!-- Progress Timeline (or Cancelled Banner) -->
+        {% if order.is_cancelled or order.order_status == 'Cancelled' %}
+        <div class="track-card track-cancelled-card">
+            <div class="track-cancelled-icon">❌</div>
+            <h3>This Order Was Cancelled</h3>
+            <p>If any amount was paid online, your refund will be processed automatically.</p>
+        </div>
+        {% else %}
+        <div class="track-card track-timeline-card">
+            <div class="track-steps">
 
-            <!-- Pending -->
-            <div class="timeline-item
-                {% if order.order_status == 'Pending' or order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %}
-                active
-                {% endif %}
-            ">
-                <div class="circle"></div>
-                <div class="content">
-                    <h3>Order Confirmed</h3>
-                    <p>Your order has been placed successfully.</p>
+                <!-- Step 1: Pending / Confirmed -->
+                <div class="track-step{% if order.order_status == 'Pending' or order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Pending' %} is-current{% endif %}">
+                    <div class="track-step-icon">
+                        {% if order.order_status != 'Pending' %}✓{% else %}🧾{% endif %}
+                    </div>
+                    <div class="track-step-content">
+                        <h4>Order Confirmed</h4>
+                        <p>Your order has been received by the restaurant.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2: Preparing -->
+                <div class="track-step{% if order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Preparing' %} is-current{% endif %}">
+                    <div class="track-step-icon">
+                        {% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %}✓{% else %}👨‍🍳{% endif %}
+                    </div>
+                    <div class="track-step-content">
+                        <h4>Preparing Food</h4>
+                        <p>Fresh ingredients are being cooked for you.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Out for Delivery -->
+                <div class="track-step{% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Out for Delivery' %} is-current{% endif %}">
+                    <div class="track-step-icon">
+                        {% if order.order_status == 'Delivered' %}✓{% else %}🛵{% endif %}
+                    </div>
+                    <div class="track-step-content">
+                        <h4>Out for Delivery</h4>
+                        <p>Your rider is on the way to your doorstep.</p>
+                    </div>
+                </div>
+
+                <!-- Step 4: Delivered -->
+                <div class="track-step{% if order.order_status == 'Delivered' %} is-done is-current{% endif %}">
+                    <div class="track-step-icon">
+                        {% if order.order_status == 'Delivered' %}✓{% else %}🍽️{% endif %}
+                    </div>
+                    <div class="track-step-content">
+                        <h4>Delivered</h4>
+                        <p>Enjoy your delicious meal!</p>
+                    </div>
+                </div>
+
+            </div>
+
+            {% if order.order_status != 'Delivered' %}
+            <div class="track-live-note">
+                <span class="track-live-dot"></span>
+                Auto-refreshing every 10 seconds for live status updates
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Order Details + Delivery Address Grid -->
+        <div class="track-details-grid">
+
+            <!-- Order Items -->
+            <div class="track-card">
+                <h3 class="track-section-title">Order Summary</h3>
+
+                <div class="track-items">
+                    {% for item in order.order_items.all %}
+                    <div class="track-item-row">
+                        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                        <strong>₹{{ item.subtotal }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="track-summary">
+                    <div class="track-summary-row">
+                        <span>Delivery Fee</span>
+                        <span>{% if order.delivery_fee == 0 %}Free{% else %}₹{{ order.delivery_fee }}{% endif %}</span>
+                    </div>
+                    <div class="track-summary-row track-grand-total">
+                        <span>Total Amount</span>
+                        <strong>₹{{ order.total_amount }}</strong>
+                    </div>
                 </div>
             </div>
 
-            <!-- Preparing -->
-            <div class="timeline-item
-                {% if order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %}
-                active
-                {% endif %}
-            ">
-                <div class="circle"></div>
-                <div class="content">
-                    <h3>Preparing Food</h3>
-                    <p>The restaurant is preparing your food.</p>
+            <!-- Delivery Address -->
+            <div class="track-card track-address-card">
+                <h3 class="track-section-title">Delivery Address</h3>
+
+                <div class="track-address-box">
+                    <div class="track-address-icon">📍</div>
+                    <div>
+                        <h4>{{ order.address.full_name }}</h4>
+                        <p class="track-phone">📞 {{ order.address.phone }}</p>
+                        <p class="track-addr-text">
+                            {{ order.address.address }},<br>
+                            {{ order.address.city }}, {{ order.address.state }} - {{ order.address.pincode }}
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Out for Delivery -->
-            <div class="timeline-item
-                {% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %}
-                active
-                {% endif %}
-            ">
-                <div class="circle"></div>
-                <div class="content">
-                    <h3>Out for Delivery</h3>
-                    <p>Your food is on the way.</p>
-                </div>
-            </div>
+        </div>
 
-            <!-- Delivered -->
-            <div class="timeline-item
+        <!-- Actions -->
+        <div class="track-actions">
+            <a href="{% url 'my_orders' %}" class="track-btn-outline">← Back to My Orders</a>
+
+            {% if not order.is_cancelled %}
+                {% if not order.is_paid %}
+                    {% if order.order_status == 'Pending' or order.order_status == 'Preparing' %}
+                    <a href="/cancel_order/{{ order.id }}/"
+                       class="track-btn-cancel"
+                       onclick="return confirm('Are you sure you want to cancel Order #{{ order.id }}?');">
+                        Cancel Order
+                    </a>
+                    {% endif %}
+                {% endif %}
                 {% if order.order_status == 'Delivered' %}
-                active
+                <a href="/add_review/{{ order.id }}/" class="track-btn-primary">
+                    Give Review ⭐
+                </a>
                 {% endif %}
-            ">
-                <div class="circle"></div>
-                <div class="content">
-                    <h3>Delivered</h3>
-                    <p>Your order has been delivered.</p>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="order-details">
-
-            <h2>Order Details</h2>
-
-            {% for item in order.order_items.all %}
-            <div class="item">
-                <span>
-                    {{ item.product.name }} × {{ item.quantity }}
-                </span>
-
-                <span>
-                    ₹{{ item.subtotal }}
-                </span>
-            </div>
-            {% endfor %}
-
-            <div class="summary">
-                <div>
-                    <span>Delivery Fee</span>
-                    <span>₹{{ order.delivery_fee }}</span>
-                </div>
-
-                <div class="total">
-                    <span>Total</span>
-                    <span>₹{{ order.total_amount }}</span>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="delivery-address">
-            <h2>Delivery Address</h2>
-
-            <p>{{ order.address.full_name }}</p>
-            <p>{{ order.address.phone }}</p>
-            <p>
-                {{ order.address.address }},
-                {{ order.address.city }},
-                {{ order.address.state }} -
-                {{ order.address.pincode }}
-            </p>
+            {% endif %}
         </div>
 
     </div>
+</section>
 
-</div>
-
+{% if not order.is_cancelled and order.order_status != 'Delivered' and order.order_status != 'Cancelled' %}
 <script>
-    setInterval(() => {
+    setTimeout(() => {
         location.reload();
     }, 10000);
 </script>
+{% endif %}
 
 {% endblock %}

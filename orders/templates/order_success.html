@@ -3,51 +3,50 @@
 
 {% block body %}
 
-    <div class="success-container">
-    <div class="success-card">
+<section class="fv-success-page">
+  <div class="fv-success-card">
 
-        <div class="success-icon">
-            ✓
-        </div>
+    <div class="fv-success-icon" aria-hidden="true">✓</div>
 
-        <h1 class="success-title">Order Placed Successfully!</h1>
+    <span class="fv-cart-badge">🎉 Order Confirmed</span>
+    <h1>Order Placed Successfully!</h1>
 
-        <p class="success-message">
-            Thank you for ordering with us. Your delicious food is being prepared and will arrive soon.
-        </p>
+    <p class="fv-success-sub">
+      Thank you for ordering with FoodVerse. Your food from <strong>{{ order.restaurant.name }}</strong> is being prepared and will arrive soon.
+    </p>
 
-        <div class="order-details">
-            <div class="detail-row">
-                <span>Order ID</span>
-                <strong>#{{ order.id }}</strong>
-            </div>
-
-            <div class="detail-row">
-                <span>Total Amount</span>
-                <strong>₹{{ order.total_amount }}</strong>
-            </div>
-
-            <div class="detail-row">
-                <span>Payment Method</span>
-                <strong>{{ order.payment_method }}</strong>
-            </div>
-
-            <div class="detail-row">
-                <span>Status</span>
-                <strong class="status">Confirmed</strong>
-            </div>
-        </div>
-
-        <div class="button-group">
-            <a href="{% url 'my_orders' %}" class="btn primary-btn">
-                View My Orders
-            </a>
-
-            <a href="/" class="btn secondary-btn">
-                Continue Shopping
-            </a>
-        </div>
+    <div class="fv-success-details">
+      <div class="fv-success-row">
+        <span>Order ID</span>
+        <strong>#{{ order.id }}</strong>
+      </div>
+      <div class="fv-success-row">
+        <span>Total Amount</span>
+        <strong>₹{{ order.total_amount }}</strong>
+      </div>
+      <div class="fv-success-row">
+        <span>Payment Method</span>
+        <strong>{{ order.get_payment_method_display }}</strong>
+      </div>
+      <div class="fv-success-row">
+        <span>Payment Status</span>
+        <strong class="{% if order.is_paid %}fv-success-paid{% else %}fv-success-cod{% endif %}">
+          {% if order.is_paid %}✓ Paid{% else %}Pay on Delivery{% endif %}
+        </strong>
+      </div>
+      <div class="fv-success-row">
+        <span>Order Status</span>
+        <strong class="fv-success-status">{{ order.order_status }}</strong>
+      </div>
     </div>
-</div>
+
+    <div class="fv-success-actions">
+      <a href="{% url 'order_tracking' order.id %}" class="fv-checkout-btn">Track Order →</a>
+      <a href="{% url 'my_orders' %}" class="fv-continue-btn">View My Orders</a>
+      <a href="{% url 'menu' %}" class="fv-continue-btn">Browse Menu</a>
+    </div>
+
+  </div>
+</section>
 
 {% endblock %}

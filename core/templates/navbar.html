@@ -1,46 +1,124 @@
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet" href="{% static 'css/nvbar.css' %}">
-</head>
-<body>
-<nav>
-    <a href="/" class="nav-logo">
-        <img src="{% static 'Images/nav_logo.png' %}" class="logo-mark" alt="logo">
+<link rel="stylesheet" href="{% static 'css/nvbar.css' %}?v=5">
+
+<nav class="fv-nav" id="fvNav">
+    <a href="/" class="nav-logo" aria-label="FoodVerse Home">
+        <img src="{% static 'Images/nav_logo.png' %}" class="logo-mark" alt="FoodVerse">
     </a>
 
-    <ul class="nav-links mb-0">
-        <li><a href="/">Home</a></li>
-        <li><a href="/menu/">Menu</a></li>
-        <li><a href="/restaurant/">Restaurants</a></li>
-        <li><a href="/my_orders/">My Orders</a></li>
-        <li><a href="/about/">About Us</a></li>
-        <li><a href="/contact/">Contact</a></li>
+    <ul class="nav-links" id="fvNavLinks">
+        {% if request.user.is_authenticated %}
+        <li class="fv-mobile-user-row">
+            <div class="fv-mobile-user-card">
+                <span class="fv-user-avatar">{{ request.user.username|slice:":1"|upper }}</span>
+                <div class="fv-mobile-user-info">
+                    <span class="fv-mobile-user-label">Signed in as</span>
+                    <strong>{{ request.user.username }}</strong>
+                </div>
+            </div>
+        </li>
+        {% endif %}
+        <li>
+            <a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a>
+        </li>
+        <li>
+            <a href="/menu/" class="{% if '/menu' in request.path or '/product_list' in request.path or '/category' in request.path or '/popular_dishes' in request.path %}active{% endif %}">Menu</a>
+        </li>
+        <li>
+            <a href="/restaurant/" class="{% if '/restaurant' in request.path %}active{% endif %}">Restaurants</a>
+        </li>
+        <li>
+            <a href="/my_orders/" class="{% if '/my_orders' in request.path or '/track_your_order' in request.path %}active{% endif %}">My Orders</a>
+        </li>
+        <li>
+            <a href="/review_list" class="{% if 'review' in request.path %}active{% endif %}">Reviews</a>
+        </li>
+        <li>
+            <a href="/about/" class="{% if '/about' in request.path %}active{% endif %}">About Us</a>
+        </li>
+        <li>
+            <a href="/contact/" class="{% if '/contact' in request.path %}active{% endif %}">Contact</a>
+        </li>
     </ul>
 
     <div class="nav-actions">
-      <a class="cart-icon text-black" href="/cart/" title="Cart">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 01-8 0"/>
-        </svg>
-        <div class="cart-badge">{{ number_of_cart_items }}</div>
-      </a>
+        <a class="cart-icon" href="/cart/" title="View Cart" aria-label="Cart">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
+            <span class="cart-badge">{{ number_of_cart_items }}</span>
+        </a>
+
         {% if request.user.is_authenticated %}
-            <a href="/logout/" class="btn-ghost">Logout</a>
+            <div class="fv-user-chip" title="Signed in as {{ request.user.username }}">
+                <span class="fv-user-avatar">{{ request.user.username|slice:":1"|upper }}</span>
+                <span class="fv-user-name">{{ request.user.username }}</span>
+            </div>
+            <a href="/logout/" class="fv-btn-ghost">Logout</a>
         {% else %}
-            <a href="/login/" class="btn-ghost">Log In</a>
-            <a href="/register/" class="btn-primary">
-                Sign up <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            <a href="/login/" class="fv-btn-ghost">Log In</a>
+            <a href="/register/" class="fv-btn-primary">
+                Sign up
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
             </a>
         {% endif %}
-    </div>
-  </nav>
 
-</body>
-</html>
+        <button type="button"
+                class="fv-menu-toggle"
+                id="fvMenuToggle"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</nav>
+<div class="fv-nav-backdrop" id="fvNavBackdrop" aria-hidden="true"></div>
+
+<script>
+(function () {
+    const toggle = document.getElementById('fvMenuToggle');
+    const links = document.getElementById('fvNavLinks');
+    const backdrop = document.getElementById('fvNavBackdrop');
+    const nav = document.getElementById('fvNav');
+
+    function setMenuOpen(isOpen) {
+        if (!toggle || !links) return;
+        links.classList.toggle('is-open', isOpen);
+        toggle.classList.toggle('is-open', isOpen);
+        if (backdrop) backdrop.classList.toggle('is-open', isOpen);
+        toggle.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    if (toggle && links) {
+        toggle.addEventListener('click', function () {
+            setMenuOpen(!links.classList.contains('is-open'));
+        });
+
+        if (backdrop) {
+            backdrop.addEventListener('click', function () {
+                setMenuOpen(false);
+            });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setMenuOpen(false);
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 920) setMenuOpen(false);
+        });
+    }
+
+    if (nav) {
+        window.addEventListener('scroll', function () {
+            nav.classList.toggle('is-scrolled', window.scrollY > 16);
+        });
+    }
+})();
+</script>

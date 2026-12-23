@@ -3,121 +3,243 @@
 
 {% block body %}
 
-<section class="payment-page">
-<div class="container-sub2">
+<section class="pay-page">
+    <div class="pay-container">
 
-    <!-- HEADER -->
-    <div class="checkout-header text-center">
-        <h2>Complete Payment</h2>
-        <p>Secure payment via Razorpay</p>
-    </div>
+        <div class="pay-header">
+            <span class="pay-badge">🔒 Secure Razorpay Checkout</span>
+            <h1>Complete Payment</h1>
+            <p>Your order will be added to <strong>My Orders</strong> and your cart cleared only after payment succeeds.</p>
+        </div>
 
-    <div class="payment-wrapper">
-        <!-- LEFT SIDE -->
-        <div class="payment-left">
-            <!-- Payment Info -->
-            <div class="checkout-card text-center">
-                <h4>Total Amount</h4>
-                <h2 style="color:#28a745;">₹{{ amount|floatformat:2 }}</h2>
-                <p>Click below to complete your payment securely.</p>
-                <button id="pay-btn" class="place-order-btn"> Pay Now </button>
+        <div id="payAlert" class="pay-alert" style="display:none;" role="alert"></div>
+
+        <div class="pay-grid">
+
+            <!-- LEFT SIDE -->
+            <div class="pay-left">
+
+                <div class="pay-card pay-amount-card">
+                    <span class="pay-label">Total Payable Amount</span>
+                    <div class="pay-amount">₹{{ amount|floatformat:2 }}</div>
+                    <p class="pay-sub">
+                        {% if not razorpay_fallback %}
+                            Pay securely using UPI, Debit/Credit Card, Net Banking, or Wallets via Razorpay.
+                        {% else %}
+                            Live Razorpay gateway could not be reached ({{ razorpay_error }}). Use test payment below to finish.
+                        {% endif %}
+                    </p>
+
+                    <div class="pay-btn-group">
+                        {% if not razorpay_fallback %}
+                        <button id="pay-btn" type="button" class="pay-btn-primary">
+                            Pay ₹{{ amount|floatformat:2 }} with Razorpay →
+                        </button>
+                        {% else %}
+                        <button id="test-pay-btn" type="button" class="pay-btn-primary">
+                            Complete Test Payment (₹{{ amount|floatformat:2 }}) →
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    <div class="pay-method-strip">
+                        <span>UPI</span>
+                        <span>Cards</span>
+                        <span>Net Banking</span>
+                        <span>Wallets</span>
+                    </div>
+                </div>
+
+                {% if address %}
+                <div class="pay-card pay-addr-card">
+                    <h4>📍 Delivering To</h4>
+                    <strong>{{ address.full_name }}</strong>
+                    <p>{{ address.address }}, {{ address.city }}, {{ address.state }} – {{ address.pincode }}</p>
+                    <span class="pay-addr-phone">📞 {{ address.phone }}</span>
+                </div>
+                {% endif %}
+
+                <div class="pay-card pay-trust-card">
+                    <h4>🔒 100% Protected Checkout</h4>
+                    <p>If you cancel or close Razorpay, your items stay safely in your cart and no order is placed.</p>
+                </div>
+
             </div>
 
-            <!-- Safety Info -->
-            <div class="checkout-card text-center">
-                <h5>🔒 100% Secure Payment</h5>
-                <p>Your payment is processed securely using Razorpay.</p>
+            <!-- RIGHT SIDE -->
+            <div class="pay-right">
+                <div class="pay-card pay-summary-card">
+                    <h3>Order Summary</h3>
+
+                    {% if restaurant %}
+                    <div class="pay-rest-tag">🍴 {{ restaurant.name }}</div>
+                    {% endif %}
+
+                    {% if items_snapshot %}
+                    <div class="pay-items-list">
+                        {% for item in items_snapshot %}
+                        <div class="pay-item-row">
+                            <span>{{ item.name }} × {{ item.quantity }}</span>
+                            <strong>₹{{ item.line_total }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="pay-divider"></div>
+                    {% endif %}
+
+                    <div class="pay-row">
+                        <span>Payment Ref</span>
+                        <strong class="pay-ref">{{ payment.id }}</strong>
+                    </div>
+
+                    {% if subtotal is not None %}
+                    <div class="pay-row">
+                        <span>Subtotal</span>
+                        <strong>₹{{ subtotal|floatformat:2 }}</strong>
+                    </div>
+                    {% endif %}
+
+                    {% if delivery_charges is not None %}
+                    <div class="pay-row">
+                        <span>Delivery Fee</span>
+                        <strong class="{% if delivery_charges == 0 %}fv-free-text{% endif %}">
+                            {% if delivery_charges == 0 %}Free{% else %}₹{{ delivery_charges|floatformat:2 }}{% endif %}
+                        </strong>
+                    </div>
+                    {% endif %}
+
+                    {% if tax is not None %}
+                    <div class="pay-row">
+                        <span>GST / Tax (5%)</span>
+                        <strong>₹{{ tax|floatformat:2 }}</strong>
+                    </div>
+                    {% endif %}
+
+                    <div class="pay-row">
+                        <span>Currency</span>
+                        <strong>INR</strong>
+                    </div>
+
+                    <div class="pay-divider"></div>
+
+                    <div class="pay-row pay-grand">
+                        <span>Payable</span>
+                        <strong>₹{{ amount|floatformat:2 }}</strong>
+                    </div>
+
+                    <a href="{% url 'cart_page' %}" class="pay-cancel-link">← Cancel &amp; Back to Cart</a>
+                </div>
             </div>
 
         </div>
 
-        <!-- RIGHT SIDE -->
-        <div class="payment-right">
-
-            <div class="order-summary">
-                <h3>Order Summary</h3>
-
-                <div class="bill-row">
-                    <span>Order ID</span>
-                    <span>#{{ payment.id }}</span>
-                </div>
-
-                <div class="bill-row">
-                    <span>Amount</span>
-                    <span>₹{{ amount|floatformat:2 }}</span>
-                </div>
-
-                <div class="bill-row">
-                    <span>Currency</span>
-                    <span>INR</span>
-                </div>
-
-                <hr>
-
-                <div class="bill-row grand-total">
-                    <span>Payable</span>
-                    <span>₹{{ amount|floatformat:2 }}</span>
-                </div>
-
-            </div>
-
-        </div>
-
     </div>
-</div>
 </section>
 
-
-<!-- ================= RAZORPAY SCRIPT ================= -->
-
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
 <script>
-var options = {
-    "key": "{{ razorpay_key }}",
-    "amount": "{{ payment.amount }}",   // in paise
-    "currency": "INR",
-    "name": "Food Ordering System",
-    "description": "Order Payment",
-    "order_id": "{{ payment.id }}",
+const csrfToken = "{{ csrf_token }}";
+const payAlert = document.getElementById('payAlert');
 
-    handler: function (response){
-    fetch("/verify_payment/", {
+function showPayAlert(message, type) {
+    payAlert.textContent = message;
+    payAlert.className = 'pay-alert pay-alert-' + type;
+    payAlert.style.display = 'block';
+    payAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function completeVerification(payload, triggerBtn) {
+    if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.dataset.origText = triggerBtn.textContent;
+        triggerBtn.textContent = 'Verifying payment...';
+    }
+
+    fetch("{% url 'verify_payment' %}", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "X-CSRFToken": "{{ csrf_token }}"
+            "X-CSRFToken": csrfToken
         },
-        body: JSON.stringify(response)
+        body: JSON.stringify(payload)
     })
     .then(res => res.json())
     .then(data => {
-        if(data.status === "success"){
-            // Use order_id returned from backend
+        if (data.status === "success") {
+            showPayAlert("Payment successful! Creating your order and clearing your cart...", "success");
             window.location.href = "/order_success/" + data.order_id + "/";
         } else {
-            alert("Payment verification failed");
+            showPayAlert("Payment verification failed: " + (data.error || "Please try again."), "error");
+            if (triggerBtn) {
+                triggerBtn.disabled = false;
+                triggerBtn.textContent = triggerBtn.dataset.origText;
+            }
+        }
+    })
+    .catch(() => {
+        showPayAlert("Network error while verifying payment. Your cart items are safe — please try again.", "error");
+        if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = triggerBtn.dataset.origText;
         }
     });
-    },
+}
 
-    "prefill": {
-        "name": "{{ request.user.username }}",
-        "email": "",
-        "contact": "{{ address.phone|default:'' }}"
-    },
-
-    "theme": {
-        "color": "#ff6b6b"
-    }
-};
-
-var rzp = new Razorpay(options);
-
-document.getElementById('pay-btn').onclick = function(e){
-    e.preventDefault();
-    rzp.open();
+const testPayBtn = document.getElementById('test-pay-btn');
+if (testPayBtn) {
+    testPayBtn.addEventListener('click', function () {
+        completeVerification({ test_mode: true }, testPayBtn);
+    });
 }
 </script>
+
+{% if not razorpay_fallback %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const payBtn = document.getElementById('pay-btn');
+if (payBtn && typeof Razorpay !== 'undefined') {
+    const options = {
+        "key": "{{ razorpay_key }}",
+        "amount": "{{ payment.amount }}",
+        "currency": "INR",
+        "name": "FoodVerse",
+        "description": "FoodVerse Order Payment",
+        "order_id": "{{ payment.id }}",
+        "handler": function (response) {
+            completeVerification({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+            }, payBtn);
+        },
+        "modal": {
+            "ondismiss": function () {
+                showPayAlert("Payment cancelled. Your items are still in your cart — click Pay when ready.", "warning");
+            }
+        },
+        "prefill": {
+            "name": "{{ request.user.get_full_name|default:request.user.username|escapejs }}",
+            "email": "{{ request.user.email|default:''|escapejs }}",
+            "contact": "{{ address.phone|default:''|escapejs }}"
+        },
+        "theme": {
+            "color": "#E8571A"
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', function (resp) {
+        const reason = resp && resp.error && resp.error.description ? resp.error.description : 'Payment failed.';
+        showPayAlert("Payment failed: " + reason + " Your items remain in your cart.", "error");
+    });
+
+    payBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        rzp.open();
+    });
+} else if (payBtn) {
+    showPayAlert("Razorpay checkout script failed to load. Please check your internet connection and reload.", "error");
+}
+</script>
+{% endif %}
 
 {% endblock %}

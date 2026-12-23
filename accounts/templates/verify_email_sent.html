@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% block start %}
+
+<div class="fv-auth-shell fv-verify-shell">
+    <main class="fv-verify-card">
+        <a href="{% url 'home' %}" class="fv-auth-logo fv-verify-logo">
+            <img src="{% static 'Images/logo.png' %}" alt="FoodVerse">
+            <span>Food<span>Verse</span></span>
+        </a>
+
+        <div class="fv-verify-icon" aria-hidden="true">{% if email_sent %}📧{% else %}⚠️{% endif %}</div>
+
+        <h1>{% if email_sent %}Check Your Email{% else %}Email Not Sent Yet{% endif %}</h1>
+        <p class="fv-verify-lead">
+            {% if email_sent %}
+                {% if email %}
+                    We've sent a verification link to <strong>{{ email }}</strong>
+                {% else %}
+                    We've sent a verification link to your registered email address
+                {% endif %}
+                from <span class="fv-sender-pill">{{ sender_email }}</span>.
+            {% else %}
+                We couldn't send the verification email
+                {% if email %}to <strong>{{ email }}</strong>{% endif %}
+                from <span class="fv-sender-pill">{{ sender_email }}</span>.
+                Check your Gmail App Password in <code>.env</code> and try resending below.
+            {% endif %}
+        </p>
+
+        {% if messages %}
+            <div class="fv-auth-alerts">
+                {% for message in messages %}
+                    <div class="fv-auth-alert {% if 'error' in message.tags %}is-error{% elif 'success' in message.tags %}is-success{% elif 'warning' in message.tags %}is-warning{% else %}is-info{% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if using_console %}
+            <div class="fv-dev-note">
+                <strong>Local dev mode:</strong> <code>EMAIL_HOST_PASSWORD</code> is not set yet, so the verification email and link were printed in your Django server terminal.
+            </div>
+        {% endif %}
+
+        <div class="fv-verify-steps">
+            <div><strong>1.</strong> Open your inbox (check Spam / Junk if you don't see it).</div>
+            <div><strong>2.</strong> Click <strong>Verify Email Address</strong> (link valid for 24 hours) — your account is saved only after verification.</div>
+            <div><strong>3.</strong> Return here and sign in to start ordering!</div>
+        </div>
+
+        <div class="fv-verify-actions">
+            <a href="{% url 'login' %}" class="fv-auth-submit fv-verify-btn">Go to Sign In →</a>
+            <a href="{% url 'resend_verification' %}{% if email %}?email={{ email|urlencode }}{% endif %}" class="fv-verify-outline">Resend Verification Email</a>
+        </div>
+
+        <div class="fv-auth-footer">
+            <span>Wrong email?</span>
+            <a href="{% url 'register' %}">Create a different account</a>
+        </div>
+    </main>
+</div>
+
+{% endblock %}

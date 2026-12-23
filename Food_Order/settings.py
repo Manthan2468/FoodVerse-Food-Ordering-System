@@ -41,7 +41,7 @@ INSTALLED_APPS += EXTERNAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
+    "Food_Order.middleware.SeparateAdminSessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -120,12 +120,39 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static')
 ]
 
-# MEDIA FILES (IMAGE)
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
-# Razorpay KEYS
 
-RAZORPAY_KEY_ID = 'rzp_test_SkR9yJ9M00cbeq'        # from Razorpay Dashboard
+
+RAZORPAY_KEY_ID = 'rzp_test_SkR9yJ9M00cbeq'        
 RAZORPAY_KEY_SECRET = 'Grueg0ihhYlWsZAfwCgEMrRf'
+
+
+
+_env_path = BASE_DIR / '.env'
+if _env_path.is_file():
+    for _line in _env_path.read_text(encoding='utf-8').splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _key, _val = _line.split('=', 1)
+            os.environ.setdefault(_key.strip(), _val.strip().strip('"').strip("'"))
+
+
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'food.verse.india.official@gmail.com').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '').strip()
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'food.verse.india.official@gmail.com'
+CONTACT_RECIPIENT_EMAIL = 'food.verse.india.official@gmail.com'
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_TIMEOUT = 15
+
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24

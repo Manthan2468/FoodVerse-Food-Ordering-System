@@ -3,107 +3,150 @@
 
 {% block body %}
 
-<section class="checkout-page">
-<div class="container-sub2">
+<section class="fv-co-page">
+  <div class="fv-co-container">
 
-    <div class="checkout-header text-center">
-        <h2>Checkout</h2>
-        <p>Review your order and place it</p>
+    <!-- Header -->
+    <div class="fv-cart-header">
+      <span class="fv-cart-badge">✅ Final Step</span>
+      <h1>Checkout</h1>
+      <p>Confirm your delivery address, choose a payment method, and place your order.</p>
     </div>
 
-    <div class="checkout-wrapper">
+    <form action="{% url 'place_order' %}" method="POST" class="fv-co-grid">
+      {% csrf_token %}
 
-        <!-- LEFT SIDE -->
-        <div class="checkout-left">
+      <!-- LEFT COLUMN -->
+      <div class="fv-co-left">
 
-            <!-- Delivery Address -->
-            <div class="checkout-card">
-                <div class="card-title">
-                    <h4>Delivery Address</h4>
-                </div>
+        <!-- Delivery Address Card -->
+        <div class="fv-co-card">
+          <div class="fv-co-card-head">
+            <h3>📍 Delivery Address</h3>
+            {% if address %}
+              <a href="{% url 'change_address' %}" class="fv-co-link">Change</a>
+            {% endif %}
+          </div>
 
-                {% if address %}
-                    <div class="address-box active-address">
-                        <h5>{{ address.full_name }}</h5>
-                        <p>{{ address.address }} {{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
-                        <p>+91 {{ address.phone }}</p>
-                        <button class="change-btn">
-                            <a href="{% url 'change_address' %}" class="text-decoration-none text-white">Change Address</a>
-                        </button>
-                    </div>
-                {% else %}
-                    <div class="address-box no-address text-center">
-                        <h5 style="color:red;">Address Not Found</h5>
-                        <p>Please add a delivery address to continue.</p>
-                        <button class="add-address-btn">
-                            <a href="{% url 'add_new_address' %}" class="text-decoration-none text-white">+ Add Address</a>
-                        </button>
-                    </div>
-                {% endif %}
-                <button class="add-address-btn">
-                    <a href="{% url 'add_new_address' %}" class="text-decoration-none text-white ">+ Add New Address</a>
-                </button>
+          {% if address %}
+            <div class="fv-addr-box">
+              <div class="fv-addr-top">
+                <h4>{{ address.full_name }}</h4>
+                <span class="fv-addr-tag">Default</span>
+              </div>
+              <p class="fv-addr-line">
+                {{ address.address }}, {{ address.city }}, {{ address.state }} - {{ address.pincode }}
+              </p>
+              <p class="fv-addr-phone">📞 +91 {{ address.phone }}</p>
             </div>
-
-
-            <!-- Payment Method -->
-            <div class="checkout-card">
-                <form action="{% url 'place_order' %}" method="POST">
-                {% csrf_token %}
-                <div class="card-title">
-                    <h4>Payment Method</h4>
-                </div>
-
-                <label class="payment-option">
-                    <input type="radio" name="payment" value="COD" checked>
-                    Cash On Delivery
-                </label>
-
-                <label class="payment-option">
-                    <input type="radio" name="payment" value="ONLINE">
-                    UPI / Card Payment
-                </label>
-
-                <button type="submit" class="place-order-btn">Place Order</button>
-                </form>
+          {% else %}
+            <div class="fv-addr-empty">
+              <span class="fv-addr-empty-icon">🏠</span>
+              <h4>No Default Address Found</h4>
+              <p>Please add a delivery address so we know where to bring your order.</p>
             </div>
+          {% endif %}
 
+          <div class="fv-addr-actions">
+            {% if address %}
+              <a href="{% url 'change_address' %}" class="fv-co-btn-outline">Change Address</a>
+            {% endif %}
+            <a href="{% url 'add_new_address' %}" class="fv-co-btn-dark">+ Add New Address</a>
+          </div>
         </div>
 
+        <!-- Payment Method Card -->
+        <div class="fv-co-card">
+          <div class="fv-co-card-head">
+            <h3>💳 Payment Method</h3>
+          </div>
 
-        <!-- RIGHT SIDE -->
-        <div class="checkout-right">
+          <div class="fv-pay-options">
+            <label class="fv-pay-option">
+              <input type="radio" name="payment" value="COD" checked>
+              <span class="fv-pay-radio"></span>
+              <span class="fv-pay-icon">💵</span>
+              <span class="fv-pay-text">
+                <strong>Cash On Delivery (COD)</strong>
+                <small>Pay with cash when your order arrives at your doorstep</small>
+              </span>
+            </label>
 
-            <div class="order-summary">
-                <h3>Your Order</h3>
+            <label class="fv-pay-option">
+              <input type="radio" name="payment" value="ONLINE">
+              <span class="fv-pay-radio"></span>
+              <span class="fv-pay-icon">⚡</span>
+              <span class="fv-pay-text">
+                <strong>Online Payment (UPI / Card)</strong>
+                <small>Fast &amp; secure payment powered by Razorpay</small>
+              </span>
+            </label>
+          </div>
 
-                {% for item in cart_items %}
-                <div class="order-item">
-                    <span>{{ item.product.name }} x{{ item.quantity }}</span>
-                    <span>₹{{ item.total_price }}</span>
-                </div>
-                {% endfor %}
-                <hr>
-                <div class="bill-row">
-                    <span>Subtotal</span>
-                    <span>₹{{ subtotal|floatformat:2 }}</span>
-                </div>
-                <div class="bill-row">
-                    <span>Delivery</span>
-                    <span>₹{{ delivery_charges }}</span>
-                </div>
-                <div class="bill-row">
-                    <span>Tax</span>
-                    <span>₹{{ tax|floatformat:2 }}</span>
-                </div>
-                <div class="bill-row grand-total">
-                    <span>Total</span>
-                    <span>₹{{ grand_total|floatformat:2 }}</span>
-                </div>
-            </div>
+          {% if address %}
+            <button type="submit" class="fv-co-submit-btn">
+              Place Order • ₹{{ grand_total|floatformat:2 }} →
+            </button>
+          {% else %}
+            <a href="{% url 'add_new_address' %}" class="fv-co-submit-btn fv-co-disabled-link">
+              Add Delivery Address To Continue
+            </a>
+          {% endif %}
         </div>
-    </div>
-</div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: Order Summary -->
+      <aside class="fv-summary-card">
+        <h3>Your Order</h3>
+
+        <div class="fv-co-items">
+          {% for item in cart_items %}
+          <div class="fv-co-item">
+            <div class="fv-co-item-left">
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+              <div>
+                <strong>{{ item.product.name }}</strong>
+                <span>Qty: {{ item.quantity }} × ₹{{ item.product.price }}</span>
+              </div>
+            </div>
+            <strong class="fv-co-item-price">₹{{ item.total_price|floatformat:2 }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="fv-summary-divider"></div>
+
+        <div class="fv-summary-row">
+          <span>Subtotal</span>
+          <strong>₹{{ subtotal|floatformat:2 }}</strong>
+        </div>
+
+        <div class="fv-summary-row">
+          <span>Delivery Fee</span>
+          <strong class="{% if delivery_charges == 0 %}fv-free-text{% endif %}">
+            {% if delivery_charges == 0 %}Free{% else %}₹{{ delivery_charges|floatformat:2 }}{% endif %}
+          </strong>
+        </div>
+
+        <div class="fv-summary-row">
+          <span>GST / Tax (5%)</span>
+          <strong>₹{{ tax|floatformat:2 }}</strong>
+        </div>
+
+        <div class="fv-summary-divider"></div>
+
+        <div class="fv-summary-row fv-summary-total">
+          <span>Total Payable</span>
+          <strong>₹{{ grand_total|floatformat:2 }}</strong>
+        </div>
+
+        <a href="{% url 'cart_page' %}" class="fv-continue-btn">← Back to Cart</a>
+      </aside>
+
+    </form>
+
+  </div>
 </section>
 
 {% endblock %}

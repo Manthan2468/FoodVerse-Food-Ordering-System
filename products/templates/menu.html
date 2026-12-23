@@ -1,68 +1,236 @@
 {% extends 'base_product.html' %}
 {% block body %}
 
-<section class="product-page">
-
+<section class="product-page pl-page">
   <div class="container">
 
-
-    <!-- GRID -->
-
-  {% if menu %}
     <!-- HEADER -->
-    <div class="section-header">
+    <div class="pl-header">
+      <span class="pl-badge">🔥 Fresh From Local Kitchens</span>
       <h2>Our Delicious Menu</h2>
-      <p>Choose your favorite dishes</p>
+      <p>
+        {% if query %}
+          Showing results for "<strong>{{ query }}</strong>"
+          {% if active_category_name %} in <strong>{{ active_category_name }}</strong>{% endif %}
+        {% elif active_category_name %}
+          Browsing <strong>{{ active_category_name }}</strong> dishes prepared fresh for you
+        {% else %}
+          Choose your favorite dishes across categories
+        {% endif %}
+      </p>
     </div>
 
-    <div class="product-grid">
-    {% for product in menu %}
-    <div class="product-card">
+    <!-- SEARCH & CATEGORY FILTER BAR -->
+    <div class="menu-filter-bar">
+      <form method="GET" action="{% url 'menu' %}" class="menu-search-form" id="menuSearchForm">
+        {% if active_category %}
+          <input type="hidden" name="category" value="{{ active_category }}">
+        {% endif %}
+        <input type="text"
+               id="menuSearchInput"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search dishes, categories, or restaurants..."
+               aria-label="Search menu">
+        <button type="button"
+                id="menuClearInputBtn"
+                class="menu-inline-clear{% if query %} visible{% endif %}"
+                title="Clear text"
+                aria-label="Clear search text">×</button>
+        <button type="submit" class="menu-search-btn">Search</button>
+        <a href="{% url 'menu' %}" class="menu-clear-btn" id="menuResetBtn">Clear</a>
+      </form>
 
-      <div class="product-image">
-        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+      <div class="menu-category-pills">
+        <a href="{% url 'menu' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+           class="menu-pill{% if not active_category %} active{% endif %}">
+          All
+        </a>
+        {% for cat in categories %}
+          <a href="{% url 'menu' %}?category={{ cat.id }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+             class="menu-pill{% if active_category == cat.id %} active{% endif %}">
+            {{ cat.name }}
+          </a>
+        {% endfor %}
       </div>
+    </div>
 
-      <div class="product-info">
-        <h3>{{ product.name }}</h3>
+    {% if matched_restaurants or menu %}
 
-        <p class="category">
-          {{ product.category.name }} • {{ product.restaurant.name }}
+      {% if matched_restaurants %}
+      <div class="matched-rest-section">
+        <div class="matched-section-head">
+          <h4>🍴 Matching Restaurants</h4>
+          <span>{{ matched_restaurants|length }} found</span>
+        </div>
+
+        <div class="matched-rest-grid">
+          {% for rest in matched_restaurants %}
+          <div class="matched-rest-card">
+            <div class="matched-rest-img">
+              <img src="{{ rest.image.url }}" alt="{{ rest.name }}">
+              <span class="pl-rating-badge">⭐ {{ rest.rating }}</span>
+            </div>
+
+            <div class="matched-rest-body">
+              <h3>{{ rest.name }}</h3>
+              <p class="matched-rest-loc">📍 {{ rest.location }}</p>
+              <p class="matched-rest-desc">{{ rest.restaurant_description|truncatechars:85 }}</p>
+              <div class="matched-rest-meta">
+                <span>⏱ {{ rest.time_to_deliver }}</span>
+                <span>🕒 {{ rest.opening_hours }} - {{ rest.closed_hours }}</span>
+              </div>
+              <a href="{% url 'view_menu' rest.id %}" class="pl-btn-primary matched-rest-btn">View Menu →</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if menu %}
+      {% if matched_restaurants %}
+      <div class="matched-section-head">
+        <h4>🍽️ Matching Dishes</h4>
+        <span>{{ menu|length }} found</span>
+      </div>
+      {% endif %}
+
+      <div class="product-grid">
+        {% for product in menu %}
+        <div class="product-card pl-card">
+          <div class="product-image">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            <span class="pl-rating-badge">⭐ {{ product.rating }}</span>
+          </div>
+
+          <div class="product-info">
+            <h3>{{ product.name }}</h3>
+
+            <p class="category">
+              {{ product.category.name }} • {{ product.restaurant.name }}
+            </p>
+
+            <p class="desc">
+              {{ product.description|truncatechars:75 }}
+            </p>
+
+            <div class="bottom-row pl-bottom-row">
+              <span class="price">₹ {{ product.price }}</span>
+              <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    {% else %}
+      <!-- ATTRACTIVE EMPTY STATE -->
+      <div class="pl-empty-card">
+        <div class="pl-empty-visual">
+          <div class="pl-empty-ring"></div>
+          <div class="pl-empty-icon">👨‍🍳</div>
+          <span class="pl-float-dot pl-dot-1">🍕</span>
+          <span class="pl-float-dot pl-dot-2">🍔</span>
+          <span class="pl-float-dot pl-dot-3">✨</span>
+        </div>
+
+        <span class="pl-empty-tag">
+          {% if query %}No Search Match{% else %}Coming Soon{% endif %}
+        </span>
+
+        <h3>
+          {% if query %}
+            We couldn't find "{{ query }}"
+          {% elif active_category_name %}
+            {{ active_category_name }} Menu Is Cooking Up!
+          {% else %}
+            No Menu Items Available
+          {% endif %}
+        </h3>
+
+        <p>
+          {% if query %}
+            No dishes matched your search right now. Try another keyword or explore our chef's top picks below.
+          {% elif active_category_name %}
+            Fresh <strong>{{ active_category_name }}</strong> dishes are arriving soon! Meanwhile, check out what's hot and ready to order.
+          {% else %}
+            We're updating our kitchen menu. Check back shortly or explore our top picks below.
+          {% endif %}
         </p>
 
-          <!-- ⭐ Rating -->
-      <div class="rating">
-        <span class="fw-bold text-warning">⭐ {{ product.rating }}</span>
-      </div>
-
-        <p class="desc">
-          {{ product.description|truncatechars:60 }}
-        </p>
-
-        <div class="bottom-row">
-          <span class="price">₹ {{ product.price }}</span>
-          <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+        <div class="pl-empty-actions">
+          <a href="{% url 'menu' %}" class="pl-btn-primary">View All Menu</a>
+          <a href="{% url 'home' %}" class="pl-btn-outline">Go Home</a>
         </div>
       </div>
 
-    </div>
-    {% endfor %}
+      {% if suggested_products %}
+      <div class="pl-suggestions">
+        <div class="pl-suggestions-head">
+          <h4>🔥 Popular Picks Ready to Order</h4>
+          <p>Fresh &amp; hot favorites you might love right now</p>
+        </div>
 
-  {% else %}
+        <div class="product-grid">
+          {% for product in suggested_products %}
+          <div class="product-card pl-card">
+            <div class="product-image">
+              <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              <span class="pl-rating-badge">⭐ {{ product.rating }}</span>
+            </div>
 
-    <!-- NO PRODUCT FOUND -->
-    <div class="no-product">
-      <h2>No Menu Found 😔</h2>
-      <p>Sorry, we couldn't find any items.</p>
-      <a href="/" class="btn-back">Go Home</a>
-    </div>
+            <div class="product-info">
+              <h3>{{ product.name }}</h3>
+              <p class="category">{{ product.category.name }} • {{ product.restaurant.name }}</p>
+              <p class="desc">{{ product.description|truncatechars:75 }}</p>
 
-  {% endif %}
+              <div class="bottom-row pl-bottom-row">
+                <span class="price">₹ {{ product.price }}</span>
+                <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
 
-</div>
   </div>
-
 </section>
 
+<script>
+  (function () {
+    const input = document.getElementById('menuSearchInput');
+    const inlineClear = document.getElementById('menuClearInputBtn');
+    const resetBtn = document.getElementById('menuResetBtn');
+    if (!input || !inlineClear) return;
+
+    const toggleClear = () => {
+      inlineClear.classList.toggle('visible', input.value.length > 0);
+    };
+
+    input.addEventListener('input', toggleClear);
+    inlineClear.addEventListener('click', () => {
+      input.value = '';
+      toggleClear();
+      input.focus();
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', (e) => {
+        const hasServerFilter = {{ query|yesno:"true,false" }} || {{ active_category|yesno:"true,false" }};
+        if (!hasServerFilter) {
+          e.preventDefault();
+          input.value = '';
+          toggleClear();
+          input.focus();
+        }
+      });
+    }
+  })();
+</script>
 
 {% endblock %}

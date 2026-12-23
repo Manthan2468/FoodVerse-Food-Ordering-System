@@ -3,152 +3,111 @@
 
 {% block body %}
 
-<div class="orders-container">
+<section class="my-orders-page">
+    <div class="mo-container">
 
-    <div class="orders-header">
-        <h1>My Orders</h1>
-        <p>Track all your delicious food orders in one place.</p>
-    </div>
+        <div class="mo-header">
+            <span class="mo-badge">📦 Order History</span>
+            <h1>My Orders</h1>
+            <p>Track all your active, delivered, and past orders in one place.</p>
+        </div>
 
-    {% if orders %}
+        {% if orders %}
 
-    <div class="orders-grid">
+        <div class="mo-grid">
 
-        {% for order in orders %}
+            {% for order in orders %}
 
-        <div class="order-card">
+            <article class="mo-card{% if order.is_cancelled or order.order_status == 'Cancelled' %} mo-card-cancelled{% endif %}">
 
-            <div class="order-top">
+                <div class="mo-top">
+                    <div>
+                        <h3>Order #{{ order.id }}</h3>
+                        <span class="mo-date">{{ order.order_date|date:"d M Y, h:i A" }}</span>
+                    </div>
 
-                <div>
-                    <h3>Order #{{ order.id }}</h3>
-                    <span>{{ order.order_date|date:"d M Y, h:i A" }}</span>
-                </div>
-
-                <div class="status-my_order {{ order.order_status|lower }}">
-                    {{ order.order_status }}
-                </div>
-
-            </div>
-
-            <div class="restaurant-name">
-                🍴 {{ order.restaurant.name }}
-            </div>
-
-            <div class="order-items">
-
-                {% for item in order.order_items.all %}
-
-                <div class="item-row">
-
-                    <span>
-                        {{ item.product.name }} × {{ item.quantity }}
+                    <span class="mo-status mo-status-{{ order.order_status|slugify }}">
+                        {{ order.order_status }}
                     </span>
-
-                    <strong>
-                        ₹{{ item.subtotal }}
-                    </strong>
-
                 </div>
 
-                {% endfor %}
-
-            </div>
-
-            <div class="order-bottom">
-
-                <div class="total">
-                    Total : <strong>₹{{ order.total_amount }}</strong>
-                </div>
-
-                {% if order.is_cancelled == True %}
-
-                <div class="cancelled-message">
-                    ❌ This order has been cancelled
-                </div>
-
-                {% else %}
-
-                <div class="order-actions">
-
-                    <!-- Track Order -->
-
-                    {% if order.order_status != "Delivered" %}
-
-                        <a href="/track_your_order/{{ order.id }}" class="track-btn">
-                            Track Order
-                        </a>
-
+                <div class="mo-restaurant">
+                    <span>🍴 {{ order.restaurant.name }}</span>
+                    {% if order.is_paid %}
+                    <span class="mo-paid-tag">✓ Paid</span>
                     {% endif %}
+                </div>
 
-                    <!-- Cancel Order -->
+                <div class="mo-items">
+                    {% for item in order.order_items.all %}
+                    <div class="mo-item-row">
+                        <span class="mo-item-name">{{ item.product.name }} × {{ item.quantity }}</span>
+                        <strong class="mo-item-price">₹{{ item.subtotal }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
 
-                    {% if order.order_status == "Pending" or order.order_status == "Preparing" %}
+                <div class="mo-bottom">
+                    <div class="mo-total">
+                        <span>Total</span>
+                        <strong>₹{{ order.total_amount }}</strong>
+                    </div>
 
-                        <a href="/cancel_order/{{ order.id }}/" class="cancel-btn">
-                            Cancel Order
-                        </a>
-
-                    {% endif %}
-
-                    <!-- Review Section -->
-
-                    {% if order.order_status == "Delivered" %}
-
-                        {% if order.review_exists %}
-
-                        <div class="review_btn_div">
-
-                            <a href="{% url 'edit_review' order.review_id %}" class="reviewed-btn">
-                                View Review
-                            </a>
-
-                        </div>
-
+                    <div class="mo-actions">
+                        {% if order.is_cancelled or order.order_status == "Cancelled" %}
+                            <div class="mo-cancelled-pill">
+                                ❌ This order has been cancelled
+                            </div>
                         {% else %}
+                            {% if order.order_status != "Delivered" %}
+                                <a href="/track_your_order/{{ order.id }}" class="mo-btn mo-btn-track">
+                                    Track Order
+                                </a>
+                            {% endif %}
 
-                        <div class="review_btn_div">
-                            <a href="/add_review/{{ order.id }}/" class="review-btn">
-                                Give Review
-                            </a>
-                        </div>
+                            {% if not order.is_paid %}
+                                {% if order.order_status == "Pending" or order.order_status == "Preparing" %}
+                                    <a href="/cancel_order/{{ order.id }}/"
+                                       class="mo-btn mo-btn-cancel"
+                                       onclick="return confirm('Are you sure you want to cancel Order #{{ order.id }}?');">
+                                        Cancel Order
+                                    </a>
+                                {% endif %}
+                            {% endif %}
 
+                            {% if order.order_status == "Delivered" %}
+                                {% if order.review_exists %}
+                                    <a href="{% url 'edit_review' order.review_id %}" class="mo-btn mo-btn-reviewed">
+                                        View Review
+                                    </a>
+                                {% else %}
+                                    <a href="/add_review/{{ order.id }}/" class="mo-btn mo-btn-review">
+                                        Give Review
+                                    </a>
+                                {% endif %}
+                            {% endif %}
                         {% endif %}
-
-                    {% endif %}
-
+                    </div>
                 </div>
 
-                {% endif %}
+            </article>
 
-            </div>
+            {% endfor %}
 
         </div>
 
-        {% endfor %}
+        {% else %}
+
+        <div class="mo-empty-card">
+            <div class="mo-empty-icon">🛒</div>
+            <h2>No Orders Yet</h2>
+            <p>Looks like you haven't ordered anything yet. Browse our menu and enjoy fresh, hot food!</p>
+            <a href="{% url 'menu' %}" class="mo-btn mo-btn-review mo-empty-btn">Explore Food</a>
+        </div>
+
+        {% endif %}
 
     </div>
-
-    {% else %}
-
-    <div class="empty-orders">
-
-        <img src="{% static 'images/empty-order.png' %}" alt="No Orders">
-
-        <h2>No Orders Yet</h2>
-
-        <p>
-            Looks like you haven't ordered anything yet.
-        </p>
-
-        <a href="/" class="shop-btn">
-            Explore Food
-        </a>
-
-    </div>
-
-    {% endif %}
-
-</div>
+</section>
 
 {% endblock %}

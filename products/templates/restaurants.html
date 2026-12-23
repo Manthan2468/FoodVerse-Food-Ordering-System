@@ -3,52 +3,128 @@
 
 {% block body %}
 
-<div class="container container-restaurants">
+<section class="rest-page">
+  <div class="container">
 
-  <!-- SECTION HEADER -->
-  <div class="section-header">
-    <h2>Restaurants</h2>
-    <p>Explore the best places to eat near you</p>
-  </div>
-
-  {% for r in restaurant %}
-  <div class="restaurant-header">
-
-    <!-- IMAGE WRAPPER -->
-    <div class="restaurant-image">
-      <img class="restaurant-img" src="{{ r.image.url }}" alt="{{ r.name }}">
-    </div>
-
-    <!-- INFO SECTION -->
-    <div class="restaurant-info">
-
-      <h1 class="restaurant-title">{{ r.name }}</h1>
-
-      <p class="restaurant-description">
-        {{ r.restaurant_description }}
+    <!-- HEADER -->
+    <div class="pl-header">
+      <span class="pl-badge">🍽️ Partner Kitchens</span>
+      <h2>Restaurants</h2>
+      <p>
+        {% if query %}
+          Showing restaurants matching "<strong>{{ query }}</strong>"
+        {% else %}
+          Explore the best restaurants near you and browse their fresh menus
+        {% endif %}
       </p>
-
-      <div class="restaurant-meta">
-        <p class="restaurant-location">📍 {{ r.location }}</p>
-        <p class="restaurant-hours fw-bold">⏰ {{ r.opening_hours }} to {{ r.closed_hours }}</p>
-      </div>
-
-      <div class="restaurant-footer d-flex justify-content-between align-items-center">
-
-        <span class="restaurant-rating">⭐ {{ r.rating }} / 5</span>
-
-        <!-- VIEW MENU BUTTON -->
-        <a href="{% url 'view_menu' r.id %}" class="btn view-menu-btn">
-          View Menu →
-        </a>
-
-      </div>
-
     </div>
 
-  </div>
-  {% endfor %}
+    <!-- SEARCH BAR -->
+    <div class="menu-filter-bar">
+      <form method="GET" action="{% url 'restaurant' %}" class="menu-search-form">
+        <input type="text"
+               id="restSearchInput"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search restaurants by name or location..."
+               aria-label="Search restaurants">
+        <button type="button"
+                id="restClearInputBtn"
+                class="menu-inline-clear{% if query %} visible{% endif %}"
+                title="Clear text"
+                aria-label="Clear search text">×</button>
+        <button type="submit" class="menu-search-btn">Search</button>
+        <a href="{% url 'restaurant' %}" class="menu-clear-btn" id="restResetBtn">Clear</a>
+      </form>
+    </div>
 
-</div>
+    {% if restaurant %}
+      <div class="rest-list">
+        {% for r in restaurant %}
+        <article class="rest-card">
+
+          <div class="rest-card-img">
+            <img src="{{ r.image.url }}" alt="{{ r.name }}">
+            <span class="pl-rating-badge">⭐ {{ r.rating }} / 5</span>
+          </div>
+
+          <div class="rest-card-body">
+            <div class="rest-card-top">
+              <h2>{{ r.name }}</h2>
+              <span class="rest-time-pill">⏱ {{ r.time_to_deliver }}</span>
+            </div>
+
+            <p class="rest-card-desc">{{ r.restaurant_description }}</p>
+
+            <div class="rest-meta-grid">
+              <span>📍 {{ r.location }}</span>
+              <span>⏰ {{ r.opening_hours }} – {{ r.closed_hours }}</span>
+            </div>
+
+            <div class="rest-card-actions">
+              <a href="{% url 'view_menu' r.id %}" class="pl-btn-primary">View Menu →</a>
+            </div>
+          </div>
+
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pl-empty-card">
+        <div class="pl-empty-visual">
+          <div class="pl-empty-ring"></div>
+          <div class="pl-empty-icon">🍴</div>
+          <span class="pl-float-dot pl-dot-1">🍕</span>
+          <span class="pl-float-dot pl-dot-2">🍔</span>
+          <span class="pl-float-dot pl-dot-3">✨</span>
+        </div>
+
+        <span class="pl-empty-tag">No Match</span>
+        <h3>No Restaurants Found</h3>
+        <p>
+          {% if query %}
+            We couldn't find any restaurant matching "<strong>{{ query }}</strong>".
+          {% else %}
+            No partner restaurants are listed yet.
+          {% endif %}
+        </p>
+
+        <div class="pl-empty-actions">
+          <a href="{% url 'restaurant' %}" class="pl-btn-primary">View All Restaurants</a>
+          <a href="{% url 'menu' %}" class="pl-btn-outline">Explore Menu</a>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<script>
+  (function () {
+    const input = document.getElementById('restSearchInput');
+    const inlineClear = document.getElementById('restClearInputBtn');
+    const resetBtn = document.getElementById('restResetBtn');
+    if (!input || !inlineClear) return;
+
+    const toggleClear = () => inlineClear.classList.toggle('visible', input.value.length > 0);
+    input.addEventListener('input', toggleClear);
+    inlineClear.addEventListener('click', () => {
+      input.value = '';
+      toggleClear();
+      input.focus();
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', (e) => {
+        if (!{{ query|yesno:"true,false" }}) {
+          e.preventDefault();
+          input.value = '';
+          toggleClear();
+          input.focus();
+        }
+      });
+    }
+  })();
+</script>
 
 {% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base_core.html' %}
+{% block body %}
+
+<div class="dz-page">
+
+    <!-- Hero -->
+    <section class="dz-hero">
+        <div class="about-container">
+            <span class="about-badge">🛵 Delivery Coverage</span>
+            <h1>FoodVerse <span>Delivery Zones</span></h1>
+            <p>Check if we deliver hot &amp; fresh food to your neighborhood, area, or pincode.</p>
+
+            <!-- Check Pincode / Area Form -->
+            <form method="GET" action="{% url 'delivery_zones' %}" class="faq-search-form">
+                <input type="text"
+                       id="dzSearchInput"
+                       name="q"
+                       value="{{ query }}"
+                       placeholder="Enter area name, city, or pincode (e.g. 395007)..."
+                       aria-label="Check delivery zone">
+                <button type="button"
+                        id="dzInlineClear"
+                        class="faq-inline-clear{% if query %} visible{% endif %}"
+                        title="Clear text"
+                        aria-label="Clear search text">×</button>
+                <button type="submit" class="faq-search-btn">Check</button>
+                <a href="{% url 'delivery_zones' %}" class="faq-clear-btn" id="dzResetBtn">Clear</a>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main Zones Section -->
+    <section class="dz-main">
+        <div class="about-container">
+
+            <!-- Search Result Status Banner -->
+            {% if checked %}
+                {% if zones %}
+                <div class="dz-status-banner dz-status-ok">
+                    <span class="dz-status-icon">✅</span>
+                    <div>
+                        <h4>Great news! We deliver to "{{ query }}"</h4>
+                        <p>Showing {{ zones|length }} active delivery zone{{ zones|length|pluralize }} matching your search.</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="dz-status-banner dz-status-no">
+                    <span class="dz-status-icon">📍</span>
+                    <div>
+                        <h4>We don't deliver to "{{ query }}" yet</h4>
+                        <p>We're expanding fast! Contact us to request FoodVerse delivery in your area.</p>
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Header Count Row -->
+            <div class="dz-section-head">
+                <div>
+                    <h2>Serviceable Areas</h2>
+                    <p>Free delivery on orders above ₹200 across all active zones</p>
+                </div>
+                <span class="dz-count-pill">
+                    {{ total_zones }} Active Zone{{ total_zones|pluralize }}
+                </span>
+            </div>
+
+            {% if zones %}
+                <div class="dz-grid">
+                    {% for zone in zones %}
+                    <article class="dz-card">
+                        <div class="dz-card-top">
+                            <div>
+                                <h3>{{ zone.area_name }}</h3>
+                                <span class="dz-city">📍 {{ zone.city }}</span>
+                            </div>
+                            <span class="dz-pincode">{{ zone.pincode }}</span>
+                        </div>
+
+                        <div class="dz-meta">
+                            <div class="dz-meta-item">
+                                <span>Est. Delivery</span>
+                                <strong>⏱ {{ zone.estimated_time }}</strong>
+                            </div>
+                            <div class="dz-meta-item">
+                                <span>Delivery Fee</span>
+                                <strong>₹{{ zone.delivery_fee|floatformat:0 }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="dz-card-bottom">
+                            <span class="dz-free-note">Free above ₹{{ zone.free_delivery_above|floatformat:0 }}</span>
+                            <span class="dz-live-pill">● Available</span>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="faq-empty-card">
+                    <div class="faq-empty-icon">🗺️</div>
+                    <h3>No Matching Delivery Zones</h3>
+                    <p>
+                        {% if query %}
+                            We couldn't find an active delivery zone for "<strong>{{ query }}</strong>".
+                        {% else %}
+                            Delivery zones are being updated. Please check back shortly.
+                        {% endif %}
+                    </p>
+                    <div class="faq-empty-actions">
+                        <a href="{% url 'delivery_zones' %}" class="about-btn-primary">View All Zones</a>
+                        <a href="{% url 'contact' %}" class="about-btn-outline">Request Your Area</a>
+                    </div>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="faq-cta">
+        <div class="about-container faq-cta-inner">
+            <h2>Ready to Order?</h2>
+            <p>Browse delicious meals from our partner restaurants and get fast delivery to your doorstep.</p>
+            <div class="faq-empty-actions">
+                <a href="{% url 'menu' %}" class="about-btn-primary">Explore Menu</a>
+                <a href="{% url 'contact' %}" class="about-btn-outline dz-cta-outline">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+(function () {
+    const input = document.getElementById('dzSearchInput');
+    const inlineClear = document.getElementById('dzInlineClear');
+    const resetBtn = document.getElementById('dzResetBtn');
+    if (!input || !inlineClear) return;
+
+    const toggleClear = () => inlineClear.classList.toggle('visible', input.value.length > 0);
+    input.addEventListener('input', toggleClear);
+    inlineClear.addEventListener('click', () => {
+        input.value = '';
+        toggleClear();
+        input.focus();
+    });
+
+    if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+            if (!{{ checked|yesno:"true,false" }}) {
+                e.preventDefault();
+                input.value = '';
+                toggleClear();
+                input.focus();
+            }
+        });
+    }
+})();
+</script>
+
+{% endblock %}

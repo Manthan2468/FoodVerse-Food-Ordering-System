@@ -2,56 +2,126 @@
 {% load static %}
 {% block body %}
 
-<section class="product-page mt-5">
-{% if messages %}
-    {% for message in messages %}
-        {% if message.tags == 'error' %}
-            <div class="error-alert">
-                {{ message }}
-            </div>
-        {% endif %}
-    {% endfor %}
-{% endif %}
+<section class="product-page pl-page">
     <div class="container">
 
-{% if products %}
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <div class="error-alert">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
 
-    <div class="section-header">
-        <h2>Our Delicious Menu - {{ category_name }}</h2>
-        <p>Choose your favorite dishes</p>
-    </div>
+        <!-- Category Header -->
+        <div class="pl-header">
+            <span class="pl-badge">🍽️ Category Menu</span>
+            <h2>{{ category_name }}</h2>
+            <p>
+                {% if products %}
+                    Explore delicious <strong>{{ category_name }}</strong> dishes prepared fresh from our partner restaurants.
+                {% else %}
+                    We're still cooking up tasty options for <strong>{{ category_name }}</strong>.
+                {% endif %}
+            </p>
+        </div>
 
-    <div class="product-grid">
-        {% for product in products %}
-        <div class="product-card">
+        <!-- Category Switcher Pills (Max 5) -->
+        <div class="menu-category-pills pl-pills">
+            <a href="{% url 'menu' %}" class="menu-pill">All Menu</a>
+            {% for cat in categories %}
+                <a href="{% url 'product_list' cat.id %}"
+                   class="menu-pill{% if active_category == cat.id %} active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
 
-            <div class="product-image">
-                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% if products %}
+
+            <div class="product-grid">
+                {% for product in products %}
+                <div class="product-card pl-card">
+                    <div class="product-image">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        <span class="pl-rating-badge">⭐ {{ product.rating }}</span>
+                    </div>
+
+                    <div class="product-info">
+                        <h3>{{ product.name }}</h3>
+                        <p class="category">{{ product.category.name }} • {{ product.restaurant.name }}</p>
+                        <p class="desc">{{ product.description|truncatechars:75 }}</p>
+
+                        <div class="bottom-row pl-bottom-row">
+                            <span class="price">₹ {{ product.price }}</span>
+                            <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
 
-            <div class="product-info">
-                <h3>{{ product.name }}</h3>
-                <p class="category">{{ product.category.name }} • {{ product.restaurant.name }}</p>
-                <p class="desc">{{ product.description|truncatechars:60 }}</p>
+        {% else %}
 
-                <div class="bottom-row">
-                    <span class="price">₹ {{ product.price }}</span>
-                    <a href="/add_item_cart/{{ product.id }}" class="add-btn">Add +</a>
+            <div class="pl-empty-card">
+                <div class="pl-empty-visual">
+                    <div class="pl-empty-ring"></div>
+                    <div class="pl-empty-icon">👨‍🍳</div>
+                    <span class="pl-float-dot pl-dot-1">🍕</span>
+                    <span class="pl-float-dot pl-dot-2">🍔</span>
+                    <span class="pl-float-dot pl-dot-3">✨</span>
+                </div>
+
+                <span class="pl-empty-tag">Coming Soon</span>
+                <h3>{{ category_name }} Menu Is Cooking Up!</h3>
+                <p>
+                    Fresh <strong>{{ category_name }}</strong> dishes are arriving soon.
+                    Meanwhile, explore our full menu or order one of our popular picks below!
+                </p>
+
+                <div class="pl-empty-actions">
+                    <a href="{% url 'menu' %}" class="pl-btn-primary">Explore All Menu</a>
+                    <a href="{% url 'Category' %}" class="pl-btn-outline">Browse Categories</a>
+                    <a href="{% url 'home' %}" class="pl-btn-outline">Go Home</a>
                 </div>
             </div>
-        </div>
-        {% endfor %}
+
+            {% if suggested_products %}
+            <div class="pl-suggestions">
+                <div class="pl-suggestions-head">
+                    <h4>🔥 Popular Picks Ready to Order</h4>
+                    <p>Fresh &amp; hot favorites you might love right now</p>
+                </div>
+
+                <div class="product-grid">
+                    {% for product in suggested_products %}
+                    <div class="product-card pl-card">
+                        <div class="product-image">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            <span class="pl-rating-badge">⭐ {{ product.rating }}</span>
+                        </div>
+
+                        <div class="product-info">
+                            <h3>{{ product.name }}</h3>
+                            <p class="category">{{ product.category.name }} • {{ product.restaurant.name }}</p>
+                            <p class="desc">{{ product.description|truncatechars:75 }}</p>
+
+                            <div class="bottom-row pl-bottom-row">
+                                <span class="price">₹ {{ product.price }}</span>
+                                <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        {% endif %}
+
     </div>
-
-{% else %}
-
-<div class="no-product">
-    <h2>No Products Found 😔</h2>
-    <p>Sorry, we couldn't find any items in <strong>{{ category_name }}</strong></p>
-    <a href="/" class="btn-back">Go Home</a>
-</div>
-{% endif %}
-</div>
 </section>
 
 {% endblock %}

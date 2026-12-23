@@ -1,49 +1,300 @@
 {% extends "base.html" %}
+{% load static %}
 {% block start %}
 
+<input type="checkbox" id="plate-switch" class="fv-plate-toggle">
 
-<input type="checkbox" id="plate-switch" style="display: none;">
+<div class="fv-auth-shell is-register">
 
-    <div class="register-container">
-    <!-- Left Side -->
-    <div class="form-side">
-        <h2>Create Account 🍽️</h2>
-        <p>Join us and start ordering delicious food</p>
+    <!-- Left: Brand & Interactive Plate -->
+    <aside class="fv-auth-brand">
+        <a href="{% url 'home' %}" class="fv-auth-logo">
+            <img src="{% static 'Images/logo.png' %}" alt="FoodVerse">
+            <span>Food<span>Verse</span></span>
+        </a>
+
+        <div class="fv-auth-brand-center">
+            <label for="plate-switch" class="fv-plate-card" title="Click the plate">
+                <div class="fv-plate">
+                    <span class="fv-steam" aria-hidden="true">♨︎ ♨︎</span>
+                </div>
+                <span class="fv-plate-hint">Fresh food is waiting for you 😋</span>
+            </label>
+
+            <h2>Join FoodVerse &amp; taste every craving.</h2>
+            <p>Create your free account to unlock faster checkout, saved addresses, live order tracking, and dish reviews.</p>
+        </div>
+
+        <div class="fv-auth-perks">
+            <span>⚡ Fast Delivery</span>
+            <span>🍽 Top Restaurants</span>
+            <span>🔒 Secure Pay</span>
+        </div>
+    </aside>
+
+    <!-- Right: Register Form -->
+    <main class="fv-auth-form-side">
+        <a href="{% url 'home' %}" class="fv-auth-back">← Back to Home</a>
+
+        <div class="fv-auth-heading">
+            <span class="fv-auth-badge">🍽️ New Member</span>
+            <h1>Create Account</h1>
+            <p>Fill in your details below to start ordering delicious food.</p>
+        </div>
 
         {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-warning custom-alert">{{ message }}</div>
-            {% endfor %}
+            <div class="fv-auth-alerts" id="fv-server-alerts">
+                {% for message in messages %}
+                    <div class="fv-auth-alert {% if 'error' in message.tags %}is-error{% elif 'success' in message.tags %}is-success{% else %}is-info{% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
         {% endif %}
 
-        <form method="POST">
+        <div class="fv-auth-alert is-error" id="fv-client-banner" role="alert" hidden></div>
+
+        <form method="POST" action="{% url 'register' %}" class="fv-auth-form" id="fv-register-form" novalidate>
             {% csrf_token %}
 
-            <input type="email" class="form-control" name="email" placeholder="Email Address" required>
-            <input type="number" class="form-control" name="phone_number" placeholder="Phone Number" required>
-            <input type="text" class="form-control" name="username" placeholder="Username" required>
-            <input type="password" class="form-control" name="password" placeholder="Password" required>
-            <input type="password" class="form-control" name="confirm_password" placeholder="Confirm Password" required>
+            <div class="fv-auth-field{% if errors.email %} has-error{% endif %}">
+                <label for="id_email">Email Address <span class="fv-req">*</span></label>
+                <input
+                    id="id_email"
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    value="{{ form_data.email|default:'' }}"
+                    aria-invalid="{% if errors.email %}true{% else %}false{% endif %}"
+                    required>
+                <small class="fv-field-error" id="err_email"{% if not errors.email %} hidden{% endif %}>{{ errors.email|default:'' }}</small>
+            </div>
 
-            <button type="submit" class="btn-login">Create Account</button>
+            <div class="fv-auth-grid-2">
+                <div class="fv-auth-field{% if errors.phone_number %} has-error{% endif %}">
+                    <label for="id_phone_number">Phone Number <span class="fv-req">*</span></label>
+                    <input
+                        id="id_phone_number"
+                        type="tel"
+                        name="phone_number"
+                        inputmode="numeric"
+                        maxlength="10"
+                        placeholder="10-digit number"
+                        autocomplete="tel"
+                        value="{{ form_data.phone_number|default:'' }}"
+                        aria-invalid="{% if errors.phone_number %}true{% else %}false{% endif %}"
+                        required>
+                    <small class="fv-field-error" id="err_phone_number"{% if not errors.phone_number %} hidden{% endif %}>{{ errors.phone_number|default:'' }}</small>
+                </div>
+
+                <div class="fv-auth-field{% if errors.username %} has-error{% endif %}">
+                    <label for="id_username">Username <span class="fv-req">*</span></label>
+                    <input
+                        id="id_username"
+                        type="text"
+                        name="username"
+                        minlength="3"
+                        maxlength="30"
+                        placeholder="e.g. rohan_01"
+                        autocomplete="username"
+                        value="{{ form_data.username|default:'' }}"
+                        aria-invalid="{% if errors.username %}true{% else %}false{% endif %}"
+                        required>
+                    <small class="fv-field-error" id="err_username"{% if not errors.username %} hidden{% endif %}>{{ errors.username|default:'' }}</small>
+                </div>
+            </div>
+
+            <div class="fv-auth-grid-2">
+                <div class="fv-auth-field{% if errors.password %} has-error{% endif %}">
+                    <label for="id_password">Password <span class="fv-req">*</span></label>
+                    <div class="fv-password-wrap">
+                        <input
+                            id="id_password"
+                            type="password"
+                            name="password"
+                            minlength="8"
+                            placeholder="Min. 8 characters"
+                            autocomplete="new-password"
+                            aria-invalid="{% if errors.password %}true{% else %}false{% endif %}"
+                            required>
+                        <button type="button" class="fv-pw-toggle" data-target="id_password" aria-label="Show password">Show</button>
+                    </div>
+                    <small class="fv-field-error" id="err_password"{% if not errors.password %} hidden{% endif %}>{{ errors.password|default:'' }}</small>
+                </div>
+
+                <div class="fv-auth-field{% if errors.confirm_password %} has-error{% endif %}">
+                    <label for="id_confirm_password">Confirm Password <span class="fv-req">*</span></label>
+                    <div class="fv-password-wrap">
+                        <input
+                            id="id_confirm_password"
+                            type="password"
+                            name="confirm_password"
+                            placeholder="Re-enter password"
+                            autocomplete="new-password"
+                            aria-invalid="{% if errors.confirm_password %}true{% else %}false{% endif %}"
+                            required>
+                        <button type="button" class="fv-pw-toggle" data-target="id_confirm_password" aria-label="Show confirm password">Show</button>
+                    </div>
+                    <small class="fv-field-error" id="err_confirm_password"{% if not errors.confirm_password %} hidden{% endif %}>{{ errors.confirm_password|default:'' }}</small>
+                </div>
+            </div>
+
+            <!-- Live Password Checklist -->
+            <ul class="fv-pw-rules" aria-live="polite">
+                <li id="rule-len">At least 8 characters</li>
+                <li id="rule-mix">Includes letter &amp; number</li>
+                <li id="rule-match">Passwords match</li>
+            </ul>
+
+            <button type="submit" class="fv-auth-submit">Create Account →</button>
         </form>
 
-        <div class="other_links">
-            <a href="{% url 'login' %}">Already have an account? Login</a>
-            <a href="{% url 'home' %}">Home</a>
+        <div class="fv-auth-footer">
+            <span>Already have an account?</span>
+            <a href="{% url 'login' %}">Sign in</a>
         </div>
-    </div>
-
-    <!-- Right Side -->
-    <div class="illustration-side">
-    <label for="plate-switch" class="plate-wrapper">
-        <div class="plate">
-            <span class="steam">♨︎ ♨︎</span>
-        </div>
-        <p>Fresh food is waiting for you 😋</p>
-    </label>
-</div>
+    </main>
 
 </div>
+
+<script>
+(function () {
+    const form = document.getElementById('fv-register-form');
+    if (!form) return;
+
+    const emailInput = document.getElementById('id_email');
+    const phoneInput = document.getElementById('id_phone_number');
+    const usernameInput = document.getElementById('id_username');
+    const passwordInput = document.getElementById('id_password');
+    const confirmInput = document.getElementById('id_confirm_password');
+    const clientBanner = document.getElementById('fv-client-banner');
+
+    const ruleLen = document.getElementById('rule-len');
+    const ruleMix = document.getElementById('rule-mix');
+    const ruleMatch = document.getElementById('rule-match');
+
+    // Password show/hide toggles
+    form.querySelectorAll('.fv-pw-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.target);
+            const show = target.type === 'password';
+            target.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Hide' : 'Show';
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+    });
+
+    function setFieldError(name, message) {
+        const input = document.getElementById('id_' + name);
+        const err = document.getElementById('err_' + name);
+        const field = input.closest('.fv-auth-field');
+        if (message) {
+            field.classList.add('has-error');
+            input.setAttribute('aria-invalid', 'true');
+            err.textContent = message;
+            err.hidden = false;
+        } else {
+            field.classList.remove('has-error');
+            input.setAttribute('aria-invalid', 'false');
+            err.textContent = '';
+            err.hidden = true;
+        }
+    }
+
+    function updatePasswordRules() {
+        const pw = passwordInput.value;
+        const cpw = confirmInput.value;
+        ruleLen.classList.toggle('is-ok', pw.length >= 8);
+        ruleMix.classList.toggle('is-ok', /[A-Za-z]/.test(pw) && /\d/.test(pw));
+        ruleMatch.classList.toggle('is-ok', pw.length > 0 && cpw === pw);
+    }
+
+    // Keep phone numeric & max 10 digits while typing
+    phoneInput.addEventListener('input', () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+        setFieldError('phone_number', '');
+    });
+
+    emailInput.addEventListener('input', () => setFieldError('email', ''));
+    usernameInput.addEventListener('input', () => setFieldError('username', ''));
+    passwordInput.addEventListener('input', () => {
+        setFieldError('password', '');
+        updatePasswordRules();
+    });
+    confirmInput.addEventListener('input', () => {
+        setFieldError('confirm_password', '');
+        updatePasswordRules();
+    });
+
+    function validateField(name) {
+        if (name === 'email') {
+            const v = emailInput.value.trim();
+            if (!v) return 'Email address is required.';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return 'Please enter a valid email address.';
+        } else if (name === 'phone_number') {
+            const v = phoneInput.value.trim();
+            if (!v) return 'Phone number is required.';
+            if (!/^\d{10}$/.test(v)) return 'Enter a valid 10-digit phone number (digits only).';
+        } else if (name === 'username') {
+            const v = usernameInput.value.trim();
+            if (!v) return 'Username is required.';
+            if (v.length < 3 || v.length > 30) return 'Username must be between 3 and 30 characters.';
+            if (!/^[A-Za-z0-9_]+$/.test(v)) return 'Use only letters, numbers, and underscores.';
+        } else if (name === 'password') {
+            const v = passwordInput.value;
+            if (!v) return 'Password is required.';
+            if (v.length < 8) return 'Password must be at least 8 characters long.';
+            if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) return 'Password must include at least one letter and one number.';
+            if (usernameInput.value.trim() && v.toLowerCase() === usernameInput.value.trim().toLowerCase()) {
+                return 'Password cannot be the same as your username.';
+            }
+            if (emailInput.value.trim() && v.toLowerCase() === emailInput.value.trim().toLowerCase()) {
+                return 'Password cannot be the same as your email.';
+            }
+        } else if (name === 'confirm_password') {
+            const v = confirmInput.value;
+            if (!v) return 'Please confirm your password.';
+            if (passwordInput.value && v !== passwordInput.value) return 'Passwords do not match.';
+        }
+        return '';
+    }
+
+    // Validate individual fields on blur
+    ['email', 'phone_number', 'username', 'password', 'confirm_password'].forEach(name => {
+        document.getElementById('id_' + name).addEventListener('blur', () => {
+            const msg = validateField(name);
+            if (msg) setFieldError(name, msg);
+        });
+    });
+
+    // Validate all fields on submit before sending POST
+    form.addEventListener('submit', (e) => {
+        const names = ['email', 'phone_number', 'username', 'password', 'confirm_password'];
+        let errorCount = 0;
+        let firstInvalid = null;
+
+        names.forEach(name => {
+            const msg = validateField(name);
+            setFieldError(name, msg);
+            if (msg) {
+                errorCount++;
+                if (!firstInvalid) firstInvalid = document.getElementById('id_' + name);
+            }
+        });
+
+        if (errorCount > 0) {
+            e.preventDefault();
+            clientBanner.textContent = `Please fix ${errorCount} error${errorCount !== 1 ? 's' : ''} highlighted below.`;
+            clientBanner.hidden = false;
+            const serverAlerts = document.getElementById('fv-server-alerts');
+            if (serverAlerts) serverAlerts.hidden = true;
+            firstInvalid.focus();
+        } else {
+            clientBanner.hidden = true;
+        }
+    });
+})();
+</script>
 
 {% endblock %}

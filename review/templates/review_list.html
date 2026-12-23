@@ -1,8 +1,97 @@
 {% extends 'base_review.html' %}
+{% load static %}
 
 {% block review %}
 
-<h1>Jay Maa Meldi</h1>
-<h1>Har Har Mahadev</h1>
+<link rel="stylesheet" href="{% static 'css/review_list.css' %}">
+
+<div class="reviews-page">
+
+    <div class="reviews-wrapper">
+
+        <div class="reviews-header">
+            <div>
+                <h1>My Reviews</h1>
+                <p>All your submitted reviews and food experiences in one place.</p>
+            </div>
+            <div class="reviews-count-badge">
+                {{ reviews|length }} Review{{ reviews|length|pluralize }}
+            </div>
+        </div>
+
+        {% if reviews %}
+
+        <div class="reviews-grid">
+
+            {% for review in reviews %}
+            <article class="review-box">
+
+                <div class="review-box-top">
+                    <div class="review-rest-info">
+                        <img src="{{ review.restaurant.image.url }}" alt="{{ review.restaurant.name }}" class="review-rest-img">
+                        <div>
+                            <h3>{{ review.restaurant.name }}</h3>
+                            <span class="review-meta">
+                                Order #{{ review.order.id }} • {{ review.created_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if review.is_edited %}
+                    <span class="edited-badge">Edited</span>
+                    {% endif %}
+                </div>
+
+                <div class="review-stars" aria-label="{{ review.rating }} out of 5 stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            <span class="star filled">★</span>
+                        {% else %}
+                            <span class="star empty">★</span>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="rating-number">{{ review.rating }}/5</span>
+                </div>
+
+                <p class="review-text">{{ review.review_message }}</p>
+
+                {% if review.review_images.all %}
+                <div class="review-box-images">
+                    {% for img in review.review_images.all %}
+                    <div class="review-thumb">
+                        <img src="{{ img.image.url }}" alt="Review photo for {{ review.restaurant.name }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="review-box-actions">
+                    <a href="{% url 'edit_review' review.id %}" class="review-edit-btn">Edit Review</a>
+                    <a href="{% url 'delete_review' review.id %}"
+                       class="review-delete-btn"
+                       onclick="return confirm('Are you sure you want to delete this review?');">
+                        Delete
+                    </a>
+                </div>
+
+            </article>
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="reviews-empty-state">
+            <div class="empty-icon">⭐</div>
+            <h2>No reviews yet</h2>
+            <p>Once your order is delivered, share your experience and it will appear here.</p>
+            <a href="{% url 'my_orders' %}" class="go-orders-btn">Go to My Orders</a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
 
 {% endblock %}

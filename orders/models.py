@@ -64,6 +64,7 @@ class Order(models.Model):
     total_amount = models.DecimalField(max_digits=10,decimal_places=2)
     delivery_fee = models.DecimalField(max_digits=6,decimal_places=2,default=40)
     payment_method = models.CharField(max_length=20,choices=PAYMENT_CHOICES,default='COD')
+    is_paid = models.BooleanField(default=False)
     order_status = models.CharField(max_length=30,choices=STATUS_CHOICES,default='Pending')
     is_cancelled = models.BooleanField(default=False)
     order_date = models.DateTimeField(auto_now_add=True)

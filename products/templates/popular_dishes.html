@@ -1,64 +1,135 @@
 {% extends 'base_product.html' %}
+{% load static %}
 {% block body %}
 
-<section class="product-page">
-
+<section class="product-page pl-page">
   <div class="container">
 
-
-    <!-- GRID -->
-
-  {% if dishes %}
     <!-- HEADER -->
-    <div class="section-header">
+    <div class="pl-header">
+      <span class="pl-badge">🔥 Customer Favorites</span>
       <h2>Popular Dishes</h2>
-      <p>Choose your favorite dishes</p>
+      <p>
+        {% if active_category_name %}
+          Top-rated <strong>{{ active_category_name }}</strong> dishes loved by FoodVerse customers
+        {% else %}
+          Our top {{ dishes|length }} most-loved &amp; highest-rated dishes ready to order
+        {% endif %}
+      </p>
     </div>
 
-    <div class="product-grid">
-    {% for product in dishes %}
-    <div class="product-card">
+    <!-- CATEGORY FILTER PILLS -->
+    {% if categories %}
+    <div class="menu-category-pills pl-pills">
+      <a href="{% url 'popular_dishes' %}"
+         class="menu-pill{% if not active_category %} active{% endif %}">
+        All Popular
+      </a>
+      {% for cat in categories %}
+        <a href="{% url 'popular_dishes' %}?category={{ cat.id }}"
+           class="menu-pill{% if active_category == cat.id %} active{% endif %}">
+          {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+    {% endif %}
 
-      <div class="product-image">
-        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+    {% if dishes %}
+      <div class="matched-section-head">
+        <h4>⭐ Trending Now</h4>
+        <span>{{ dishes|length }} dish{{ dishes|length|pluralize:"es" }}</span>
       </div>
 
-      <div class="product-info">
-        <h3>{{ product.name }}</h3>
+      <div class="product-grid popular-grid">
+        {% for product in dishes %}
+        <div class="product-card pl-card">
+          <div class="product-image">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% if product.is_popular %}
+              <span class="pl-popular-badge">🔥 Popular</span>
+            {% endif %}
+            <span class="pl-rating-badge">⭐ {{ product.rating }}</span>
+          </div>
 
-        <p class="category">
-          {{ product.category.name }} • {{ product.restaurant.name }}
+          <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="category">{{ product.category.name }} • {{ product.restaurant.name }}</p>
+            <p class="desc">{{ product.description|truncatechars:75 }}</p>
+
+            <div class="bottom-row pl-bottom-row">
+              <span class="price">₹ {{ product.price }}</span>
+              <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <div class="pl-empty-card">
+        <div class="pl-empty-visual">
+          <div class="pl-empty-ring"></div>
+          <div class="pl-empty-icon">👨‍🍳</div>
+          <span class="pl-float-dot pl-dot-1">🍕</span>
+          <span class="pl-float-dot pl-dot-2">🍔</span>
+          <span class="pl-float-dot pl-dot-3">✨</span>
+        </div>
+
+        <span class="pl-empty-tag">Coming Soon</span>
+        <h3>
+          {% if active_category_name %}
+            No Popular {{ active_category_name }} Dishes Yet
+          {% else %}
+            No Popular Dishes Found
+          {% endif %}
+        </h3>
+        <p>
+          {% if active_category_name %}
+            Fresh <strong>{{ active_category_name }}</strong> dishes are arriving soon. Explore our top picks below!
+          {% else %}
+            We're updating our favorites list. Check out the full menu or go back home.
+          {% endif %}
         </p>
 
-        <p class="desc">
-          {{ product.description|truncatechars:60 }}
-        </p>
-
-        <div class="bottom-row">
-          <span class="price">₹ {{ product.price }}</span>
-          <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">
-            Add +
-          </a>
+        <div class="pl-empty-actions">
+          <a href="{% url 'popular_dishes' %}" class="pl-btn-primary">All Popular Dishes</a>
+          <a href="{% url 'menu' %}" class="pl-btn-outline">Explore Menu</a>
         </div>
       </div>
 
-    </div>
-    {% endfor %}
+      {% if suggested_products %}
+      <div class="pl-suggestions">
+        <div class="pl-suggestions-head">
+          <h4>🔥 Popular Picks Ready to Order</h4>
+          <p>Fresh &amp; hot favorites you might love right now</p>
+        </div>
 
-  {% else %}
+        <div class="product-grid">
+          {% for product in suggested_products %}
+          <div class="product-card pl-card">
+            <div class="product-image">
+              <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              <span class="pl-rating-badge">⭐ {{ product.rating }}</span>
+            </div>
 
-    <!-- NO PRODUCT FOUND -->
-    <div class="no-product">
-      <h2>No Products Found 😔</h2>
-      <p>Sorry, we couldn't find any items in   <strong>{{ category_name }}</strong>.</p>
-      <a href="/" class="btn-back">Go Home</a>
-    </div>
+            <div class="product-info">
+              <h3>{{ product.name }}</h3>
+              <p class="category">{{ product.category.name }} • {{ product.restaurant.name }}</p>
+              <p class="desc">{{ product.description|truncatechars:75 }}</p>
 
-  {% endif %}
+              <div class="bottom-row pl-bottom-row">
+                <span class="price">₹ {{ product.price }}</span>
+                <a href="/add_item_cart/{{ product.id }}" class="add-btn text-decoration-none">Add +</a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
 
-</div>
   </div>
-
 </section>
 
 {% endblock %}
