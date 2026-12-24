@@ -10,7 +10,7 @@ FoodVerse is a full-stack Django web application for discovering local restauran
 - **Sign Up & Sign In** with full server-side and client-side validation (email format, 10-digit phone, username rules, password strength checklist, and duplicate checks).
 - **Email Verification Before Account Creation** - verification emails are sent via Gmail SMTP (`food.verse.india.official@gmail.com`) with a signed, tamper-proof **24-hour link**. User and profile records are saved to the database **only after the email is verified**.
 - **Resend Verification** workflow and clear inline error/warning/success alerts.
-- **Isolated Admin Session** — custom `SeparateAdminSessionMiddleware` stores Django Admin logins in `admin_sessionid` (`Path=/admin/`) and storefront logins in `sessionid` (`Path=/`), so signing into `/admin/` never logs you into the website automatically.
+- **Isolated Admin Session** - custom `SeparateAdminSessionMiddleware` stores Django Admin logins in `admin_sessionid` (`Path=/admin/`) and storefront logins in `sessionid` (`Path=/`), so signing into `/admin/` never logs you into the website automatically.
 
 ### 🍕 Discovery & Browsing
 - **Home Page** with hero search, dynamic categories, featured stats, and customer testimonials.
@@ -21,16 +21,16 @@ FoodVerse is a full-stack Django web application for discovering local restauran
 
 ### 🛒 Cart, Address Book & Checkout
 - **Shopping Cart (`/cart/`)** with quantity controls, item removal, **free-delivery progress bar**, 5% GST calculation, and live badge count.
-- **Saved Delivery Addresses** — view, add, update, and switch default address (`/change_address/`, `/add_new_address/`, `/update_address/<id>`).
+- **Saved Delivery Addresses** - view, add, update, and switch default address (`/change_address/`, `/add_new_address/`, `/update_address/<id>`).
 - **Checkout (`/checkout/`)** supporting:
   - **Cash On Delivery (COD)**
   - **Online Payment via Razorpay** (real Razorpay REST API order creation + HMAC-SHA256 signature verification; **zero extra SDK required**).
-- **Deferred Order Creation on Online Payment** — cart items remain intact and no order is added to `My Orders` if payment is cancelled or fails. Items are cleared from the cart and the order is created **only after payment verification succeeds**.
+- **Deferred Order Creation on Online Payment** - cart items remain intact and no order is added to `My Orders` if payment is cancelled or fails. Items are cleared from the cart and the order is created **only after payment verification succeeds**.
 
 ### 📦 Orders, Tracking & Reviews
 - **My Orders (`/my_orders/`)** with status badges, paid indicator, cancel option for unpaid pending/preparing orders, and review shortcuts.
 - **Live Order Tracking (`/track_your_order/<id>`)** with step-by-step progress timeline and auto-refresh.
-- **Customer Reviews (`/review_list`)** — add, edit, and delete star ratings and messages with multi-image uploads for delivered orders.
+- **Customer Reviews (`/review_list`)** - add, edit, and delete star ratings and messages with multi-image uploads for delivered orders.
 
 ### 📱 Responsive Design & Info Pages
 - Mobile-first responsive layouts across **desktop, tablet, and phone** (`<meta name="viewport">`, animated mobile navbar with backdrop & signed-in username card, responsive grids, and toast notifications).
