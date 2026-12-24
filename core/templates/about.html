@@ -1,77 +1,41 @@
 {% extends 'base_core.html' %}
 {% load static %}
-
 {% block body %}
-
 <div class="about-page">
-
-    <!-- Hero Section -->
     <section class="about-hero">
         <div class="about-container about-hero-inner">
             <div class="about-hero-text">
-                <span class="about-badge">✨ About FoodVerse</span>
-                <h1>We Serve <span>Taste</span>, Not Just Food</h1>
-                <p>
-                    From local favorites to trending kitchens, FoodVerse brings your
-                    favorite meals straight to your doorstep — fast, fresh, and hot.
-                </p>
+                <span class="about-badge">{{ hero.badge }}</span>
+                <h1>{{ hero.title_prefix }} <span>{{ hero.title_accent }}</span>{{ hero.title_suffix }}</h1>
+                <p>{{ hero.description }}</p>
                 <div class="about-hero-actions">
                     <a href="{% url 'menu' %}" class="about-btn-primary">Explore Menu</a>
                     <a href="{% url 'contact' %}" class="about-btn-outline">Contact Us</a>
                 </div>
             </div>
-
             <div class="about-hero-img">
                 <div class="about-img-frame">
-                    <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=900&q=80"
-                         alt="Delicious food served fresh by FoodVerse">
+                    <img src="{{ hero.image_url }}" alt="{{ hero.image_alt }}">
                 </div>
             </div>
         </div>
     </section>
-
-    <!-- Story Section -->
     <section class="about-story">
         <div class="about-container">
             <div class="about-story-card">
                 <span class="about-section-tag">Our Journey</span>
                 <h2>Our Story</h2>
-                <p>
-                    Started with a simple idea — making food ordering effortless and enjoyable.
-                    <strong>FoodVerse</strong> connects food lovers with their favorite local
-                    restaurants, delivering great flavors and happiness every single day.
-                </p>
-                <p>
-                    Whether you're craving a quick lunch, a family feast, or a late-night treat,
-                    we partner with trusted kitchens so every bite arrives just the way it should.
-                </p>
+                {% for paragraph in story_paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
             </div>
         </div>
     </section>
-
-    <!-- Stats Section -->
     <section class="about-stats">
         <div class="about-container about-stats-grid">
-            <div class="about-stat">
-                <h2>500+</h2>
-                <p>Partner Restaurants</p>
-            </div>
-            <div class="about-stat">
-                <h2>10K+</h2>
-                <p>Happy Customers</p>
-            </div>
-            <div class="about-stat">
-                <h2>30K+</h2>
-                <p>Orders Delivered</p>
-            </div>
-            <div class="about-stat">
-                <h2>4.9★</h2>
-                <p>Average Rating</p>
-            </div>
+            {% for stat in stats %}
+            <div class="about-stat"><h2>{{ stat.value }}</h2><p>{{ stat.label }}</p></div>
+            {% endfor %}
         </div>
     </section>
-
-    <!-- Services / Features -->
     <section class="about-features">
         <div class="about-container">
             <div class="about-section-header">
@@ -79,30 +43,17 @@
                 <h2>Our Services</h2>
                 <p>Built around speed, freshness, and a seamless ordering experience.</p>
             </div>
-
             <div class="about-cards-grid">
+                {% for feature in features %}
                 <div class="about-feature-card">
-                    <div class="about-feature-icon">⚡</div>
-                    <h3>Quick Delivery</h3>
-                    <p>Lightning-fast delivery from your favorite restaurants straight to your doorstep.</p>
+                    <div class="about-feature-icon">{{ feature.icon }}</div>
+                    <h3>{{ feature.title }}</h3>
+                    <p>{{ feature.description }}</p>
                 </div>
-
-                <div class="about-feature-card">
-                    <div class="about-feature-icon">🍔</div>
-                    <h3>Best Quality</h3>
-                    <p>Fresh, carefully prepared, and hygienic meals from top-rated kitchens.</p>
-                </div>
-
-                <div class="about-feature-card">
-                    <div class="about-feature-icon">📱</div>
-                    <h3>Easy Ordering</h3>
-                    <p>Simple, smooth ordering with live tracking and secure payments.</p>
-                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
-
-    <!-- Team Section -->
     <section class="about-team">
         <div class="about-container">
             <div class="about-section-header">
@@ -110,44 +61,23 @@
                 <h2>Meet Our Team</h2>
                 <p>The passionate crew making every FoodVerse order special.</p>
             </div>
-
             <div class="about-team-grid">
+                {% for member in team %}
                 <div class="about-member-card">
-                    <div class="about-member-avatar">
-                        <img src="{% static 'Images/Photo.png' %}" alt="Manthan - Founder">
-                    </div>
-                    <h3>Manthan</h3>
-                    <span class="about-member-role">Founder</span>
+                    <div class="about-member-avatar"><img src="{% static member.image_path %}" alt="{{ member.alt_text }}"></div>
+                    <h3>{{ member.name }}</h3>
+                    <span class="about-member-role">{{ member.role }}</span>
                 </div>
-
-                <div class="about-member-card">
-                    <div class="about-member-avatar">
-                        <img src="{% static 'Images/Photo.png' %}" alt="Developer - Backend Expert">
-                    </div>
-                    <h3>Developer</h3>
-                    <span class="about-member-role">Backend Expert</span>
-                </div>
-
-                <div class="about-member-card">
-                    <div class="about-member-avatar">
-                        <img src="{% static 'Images/Photo.png' %}" alt="Designer - UI/UX Designer">
-                    </div>
-                    <h3>Designer</h3>
-                    <span class="about-member-role">UI/UX Designer</span>
-                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
-
-    <!-- Call To Action -->
     <section class="about-cta">
         <div class="about-container about-cta-inner">
-            <h2>Hungry Already?</h2>
-            <p>Browse delicious dishes from the best restaurants near you and order in seconds.</p>
-            <a href="{% url 'menu' %}" class="about-btn-primary">Order Now</a>
+            <h2>{{ cta.heading }}</h2>
+            <p>{{ cta.description }}</p>
+            <a href="{% url cta.url_name %}" class="about-btn-primary">{{ cta.button_label }}</a>
         </div>
     </section>
-
 </div>
-
 {% endblock %}

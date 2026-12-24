@@ -1,0 +1,30 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodVerse - {{ page }}</title>
+    <link rel="icon" type="image/png" href="{% static 'Images/logo.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    {% block page_css %}{% endblock %}
+</head>
+<body>
+{% include 'navbar.html' %}
+{% if messages %}
+<div class="{% block msg_prefix %}core{% endblock %}-messages-wrapper">
+    {% for message in messages %}
+    <div class="{% block alert_prefix %}core{% endblock %}-alert {% block alert_tag_prefix %}core{% endblock %}-alert-{{ message.tags|default:'info' }}" role="alert">
+        <span>{{ message }}</span>
+        <button type="button" class="{% block close_prefix %}core{% endblock %}-alert-close" onclick="this.parentElement.remove();" aria-label="Close">×</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% block site_body %}{% endblock %}
+{% include 'footer.html' %}
+{% block page_js %}{% endblock %}
+</body>
+</html>

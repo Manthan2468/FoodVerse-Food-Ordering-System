@@ -1,0 +1,47 @@
+{% extends 'base_core.html' %}
+{% block body %}
+<div class="legal-page">
+    <section class="legal-hero">
+        <div class="about-container">
+            <span class="about-badge">{{ legal.badge }}</span>
+            <h1>{{ legal.title_prefix }} <span>{{ legal.title_accent }}</span></h1>
+            <p>{{ legal.subtitle }}</p>
+            <span class="legal-updated">{{ legal.updated_label }}</span>
+        </div>
+    </section>
+    <section class="legal-main">
+        <div class="about-container legal-container">
+            <div class="legal-switcher">
+                {% for tab in legal_tabs %}
+                <a href="{% url tab.url_name %}" class="faq-pill{% if tab.key == legal.active_tab %} active{% endif %}">{{ tab.label }}</a>
+                {% endfor %}
+            </div>
+            <div class="legal-card">
+                {% for section in legal.sections %}
+                <div class="legal-section">
+                    <span class="legal-num">{{ section.number }}</span>
+                    <div>
+                        <h2>{{ section.title }}</h2>
+                        {% for paragraph in section.paragraphs %}
+                        <p>{{ paragraph }}{% if section.include_contact_links %} <a href="mailto:{{ support_email }}">{{ support_email }}</a> or through our <a href="{% url 'contact' %}">Contact Us</a> page.{% endif %}</p>
+                        {% endfor %}
+                        {% if section.bullets %}
+                        <ul>
+                            {% for item in section.bullets %}<li>{{ item }}</li>{% endfor %}
+                        </ul>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    <section class="faq-cta">
+        <div class="about-container faq-cta-inner">
+            <h2>{{ legal.cta_heading }}</h2>
+            <p>{{ legal.cta_description }}</p>
+            <a href="{% url 'contact' %}" class="about-btn-primary">Contact Us</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,9 +1,6 @@
 {% extends 'base_core.html' %}
 {% block body %}
-
 <div class="contact-page">
-
-    <!-- Hero -->
     <section class="contact-hero">
         <div class="about-container">
             <span class="about-badge">💬 Get In Touch</span>
@@ -11,104 +8,46 @@
             <p>Have a question, feedback, or craving help with an order? We’d love to hear from you.</p>
         </div>
     </section>
-
-    <!-- Contact Main Section -->
     <section class="contact-main">
         <div class="about-container contact-grid">
-
-            <!-- Left: Form -->
             <div class="contact-card contact-form-card">
                 <h2>Send a Message</h2>
                 <p class="contact-card-sub">Fill out the form and our team will get back to you soon.</p>
-
                 <form method="POST">
                     {% csrf_token %}
-
-                    <div class="contact-field">
-                        <label for="contact_name">Your Name</label>
-                        <input id="contact_name" type="text" name="name" placeholder="Enter your full name" required>
-                    </div>
-
-                    <div class="contact-field">
-                        <label for="contact_email">Your Email</label>
-                        <input id="contact_email" type="email" name="email" placeholder="you@example.com" required>
-                    </div>
-
-                    <div class="contact-field">
-                        <label for="contact_message">Your Message</label>
-                        <textarea id="contact_message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
-                    </div>
-
-                    <button type="submit" class="about-btn-primary contact-submit-btn">
-                        Send Message
-                    </button>
+                    {% for field in form %}
+                    <div class="contact-field">{{ field.label_tag }}{{ field }}</div>
+                    {% endfor %}
+                    <button type="submit" class="about-btn-primary contact-submit-btn">Send Message</button>
                 </form>
             </div>
-
-            <!-- Right: Info -->
             <div class="contact-card contact-info-card">
                 <h2>Contact Details</h2>
                 <p class="contact-card-sub">Reach us anytime through the details below.</p>
-
                 <div class="contact-info-list">
-                    <a href="https://www.google.com/maps/search/?api=1&query=Surat,+Gujarat,+India"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="contact-info-item contact-info-link"
-                       title="Open location in Google Maps">
-                        <div class="contact-info-icon">📍</div>
-                        <div>
-                            <h4>Address</h4>
-                            <p>Surat, Gujarat, India</p>
-                        </div>
+                    {% for item in contact_items %}
+                    {% if item.href %}
+                    <a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %} class="contact-info-item contact-info-link" title="{{ item.title }}">
+                        <div class="contact-info-icon">{{ item.icon }}</div>
+                        <div><h4>{{ item.label }}</h4><p>{{ item.value }}</p></div>
                     </a>
-
-                    <a href="tel:+917990146809"
-                       class="contact-info-item contact-info-link"
-                       title="Call +91 7990146809">
-                        <div class="contact-info-icon">📞</div>
-                        <div>
-                            <h4>Phone</h4>
-                            <p>+91 7990146809</p>
-                        </div>
-                    </a>
-
-                    <a href="mailto:food.verse.india.official@gmail.com"
-                       class="contact-info-item contact-info-link"
-                       title="Send email to food.verse.india.official@gmail.com">
-                        <div class="contact-info-icon">📧</div>
-                        <div>
-                            <h4>Email</h4>
-                            <p>food.verse.india.official@gmail.com</p>
-                        </div>
-                    </a>
-
+                    {% else %}
                     <div class="contact-info-item">
-                        <div class="contact-info-icon">⏰</div>
-                        <div>
-                            <h4>Support Hours</h4>
-                            <p>Mon – Sun, 9:00 AM – 11:00 PM</p>
-                        </div>
+                        <div class="contact-info-icon">{{ item.icon }}</div>
+                        <div><h4>{{ item.label }}</h4><p>{{ item.value }}</p></div>
                     </div>
+                    {% endif %}
+                    {% endfor %}
                 </div>
             </div>
-
         </div>
     </section>
-
-    <!-- Map -->
     <section class="contact-map-section">
         <div class="about-container">
             <div class="contact-map-frame">
-                <iframe
-                    src="https://maps.google.com/maps?q=Surat&t=&z=13&ie=UTF8&iwloc=&output=embed"
-                    loading="lazy"
-                    title="FoodVerse Location Map - Surat">
-                </iframe>
+                <iframe src="{{ map_embed_url }}" loading="lazy" title="FoodVerse Location Map - Surat"></iframe>
             </div>
         </div>
     </section>
-
 </div>
-
 {% endblock %}

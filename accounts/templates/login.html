@@ -1,108 +1,51 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static foodverse_tags %}
 {% block start %}
-
 <input type="checkbox" id="plate-switch" class="fv-plate-toggle">
-
 <div class="fv-auth-shell">
-
-    <!-- Left: Brand & Interactive Plate -->
     <aside class="fv-auth-brand">
-        <a href="{% url 'home' %}" class="fv-auth-logo">
-            <img src="{% static 'Images/logo.png' %}" alt="FoodVerse">
-            <span>Food<span>Verse</span></span>
-        </a>
-
+        <a href="{% url 'home' %}" class="fv-auth-logo"><img src="{% static 'Images/logo.png' %}" alt="FoodVerse"><span>Food<span>Verse</span></span></a>
         <div class="fv-auth-brand-center">
             <label for="plate-switch" class="fv-plate-card" title="Click the plate">
-                <div class="fv-plate">
-                    <span class="fv-steam" aria-hidden="true">♨︎ ♨︎</span>
-                </div>
+                <div class="fv-plate"><span class="fv-steam" aria-hidden="true">♨︎ ♨︎</span></div>
                 <span class="fv-plate-hint">Click the plate to warm it up ✨</span>
             </label>
-
             <h2>Fresh flavors, delivered hot to your door.</h2>
             <p>Sign in to reorder your favorite dishes, track deliveries live, and manage saved addresses.</p>
         </div>
-
-        <div class="fv-auth-perks">
-            <span>⚡ Fast Delivery</span>
-            <span>🍽 Top Restaurants</span>
-            <span>🔒 Secure Pay</span>
-        </div>
+        <div class="fv-auth-perks">{% for perk in auth_perks %}<span>{{ perk }}</span>{% endfor %}</div>
     </aside>
-
-    <!-- Right: Login Form -->
     <main class="fv-auth-form-side">
         <a href="{% url 'home' %}" class="fv-auth-back">← Back to Home</a>
-
         <div class="fv-auth-heading">
             <span class="fv-auth-badge">👋 Member Sign In</span>
             <h1>Welcome Back</h1>
             <p>Enter your email and password to continue ordering.</p>
         </div>
-
         {% if messages %}
-            <div class="fv-auth-alerts">
-                {% for message in messages %}
-                    <div class="fv-auth-alert {% if 'error' in message.tags %}is-error{% elif 'success' in message.tags %}is-success{% elif 'warning' in message.tags %}is-warning{% else %}is-info{% endif %}" role="alert">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
+        <div class="fv-auth-alerts">
+            {% for message in messages %}<div class="fv-auth-alert {{ message.tags|alert_variant }}" role="alert">{{ message }}</div>{% endfor %}
+        </div>
         {% endif %}
-
         {% if unverified_email %}
-            <div class="fv-resend-inline">
-                <span>Need a new verification link for <strong>{{ unverified_email }}</strong>?</span>
-                <a href="{% url 'resend_verification' %}?email={{ unverified_email|urlencode }}">Resend Verification Email →</a>
-            </div>
+        <div class="fv-resend-inline">
+            <span>Need a new verification link for <strong>{{ unverified_email }}</strong>?</span>
+            <a href="{% url 'resend_verification' %}?email={{ unverified_email|urlencode }}">Resend Verification Email →</a>
+        </div>
         {% endif %}
-
         <form method="POST" class="fv-auth-form">
             {% csrf_token %}
-
+            <div class="fv-auth-field">{{ form.email.label_tag }}{{ form.email }}</div>
             <div class="fv-auth-field">
-                <label for="id_email">Email Address</label>
-                <input
-                    id="id_email"
-                    type="email"
-                    name="email"
-                    placeholder="you@example.com"
-                    autocomplete="email"
-                    value="{{ email_value|default:'' }}"
-                    required>
-            </div>
-
-            <div class="fv-auth-field">
-                <label for="id_password">Password</label>
+                {{ form.password.label_tag }}
                 <div class="fv-password-wrap">
-                    <input
-                        id="id_password"
-                        type="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        required>
-                    <button
-                        type="button"
-                        class="fv-pw-toggle"
-                        aria-label="Show password"
-                        onclick="const i=document.getElementById('id_password');const s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'Hide':'Show';this.setAttribute('aria-label',s?'Hide password':'Show password');">
-                        Show
-                    </button>
+                    {{ form.password }}
+                    <button type="button" class="fv-pw-toggle" aria-label="Show password" onclick="const i=document.getElementById('id_password');const s=i.type==='password';i.type=s?'text':'password';this.textContent=s?'Hide':'Show';this.setAttribute('aria-label',s?'Hide password':'Show password');">Show</button>
                 </div>
             </div>
-
             <button type="submit" class="fv-auth-submit">Sign In →</button>
         </form>
-
-        <div class="fv-auth-footer">
-            <span>New to FoodVerse?</span>
-            <a href="{% url 'register' %}">Create an account</a>
-        </div>
+        <div class="fv-auth-footer"><span>New to FoodVerse?</span><a href="{% url 'register' %}">Create an account</a></div>
     </main>
-
 </div>
-
 {% endblock %}

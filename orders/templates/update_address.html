@@ -1,64 +1,32 @@
 {% extends 'base_order.html' %}
-{% load static %}
-
 {% block body %}
-
 <section class="fv-addr-form-page">
   <div class="fv-addr-form-container">
-
     <div class="fv-cart-header">
       <span class="fv-cart-badge">✏️ Edit Location</span>
       <h1>Update Address</h1>
       <p>Modify your saved delivery details below</p>
     </div>
-
-    <div class="fv-addr-toolbar">
-      <a href="{% url 'change_address' %}" class="fv-addr-back-link">← Back to Saved Addresses</a>
-    </div>
-
+    <div class="fv-addr-toolbar"><a href="{% url 'change_address' %}" class="fv-addr-back-link">← Back to Saved Addresses</a></div>
     <div class="fv-form-card">
       <form method="POST" class="fv-addr-form">
         {% csrf_token %}
-
         <div class="fv-form-grid-2">
-          <div class="fv-field">
-            <label for="id_full_name">Full Name <span class="fv-req">*</span></label>
-            <input id="id_full_name" type="text" name="full_name" maxlength="100" value="{{ address.full_name }}" required>
-          </div>
-          <div class="fv-field">
-            <label for="id_phone">Phone Number <span class="fv-req">*</span></label>
-            <input id="id_phone" type="tel" name="phone" maxlength="15" inputmode="tel" value="{{ address.phone }}" required>
-          </div>
+          <div class="fv-field"><label for="id_full_name">{{ form.full_name.label }} <span class="fv-req">*</span></label>{{ form.full_name }}</div>
+          <div class="fv-field"><label for="id_phone">{{ form.phone.label }} <span class="fv-req">*</span></label>{{ form.phone }}</div>
         </div>
-
-        <div class="fv-field">
-          <label for="id_address">Street Address <span class="fv-req">*</span></label>
-          <textarea id="id_address" name="address" rows="3" required>{{ address.address }}</textarea>
-        </div>
-
+        <div class="fv-field"><label for="id_address">{{ form.address.label }} <span class="fv-req">*</span></label>{{ form.address }}</div>
         <div class="fv-form-grid-3">
-          <div class="fv-field">
-            <label for="id_city">City <span class="fv-req">*</span></label>
-            <input id="id_city" type="text" name="city" maxlength="100" value="{{ address.city }}" required>
-          </div>
-          <div class="fv-field">
-            <label for="id_state">State <span class="fv-req">*</span></label>
-            <input id="id_state" type="text" name="state" maxlength="100" value="{{ address.state }}" required>
-          </div>
-          <div class="fv-field">
-            <label for="id_pincode">Pincode <span class="fv-req">*</span></label>
-            <input id="id_pincode" type="text" name="pincode" maxlength="10" inputmode="numeric" value="{{ address.pincode }}" required>
-          </div>
+          <div class="fv-field"><label for="id_city">{{ form.city.label }} <span class="fv-req">*</span></label>{{ form.city }}</div>
+          <div class="fv-field"><label for="id_state">{{ form.state.label }} <span class="fv-req">*</span></label>{{ form.state }}</div>
+          <div class="fv-field"><label for="id_pincode">{{ form.pincode.label }} <span class="fv-req">*</span></label>{{ form.pincode }}</div>
         </div>
-
         <div class="fv-form-actions">
           <a href="{% url 'change_address' %}" class="fv-saved-btn-outline fv-form-cancel">Cancel</a>
           <button type="submit" class="fv-form-submit">Update Address →</button>
         </div>
       </form>
     </div>
-
   </div>
 </section>
-
 {% endblock %}

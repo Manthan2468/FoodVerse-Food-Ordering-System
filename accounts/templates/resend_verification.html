@@ -1,52 +1,23 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static foodverse_tags %}
 {% block start %}
-
 <div class="fv-auth-shell fv-verify-shell">
     <main class="fv-verify-card">
-        <a href="{% url 'home' %}" class="fv-auth-logo fv-verify-logo">
-            <img src="{% static 'Images/logo.png' %}" alt="FoodVerse">
-            <span>Food<span>Verse</span></span>
-        </a>
-
+        <a href="{% url 'home' %}" class="fv-auth-logo fv-verify-logo"><img src="{% static 'Images/logo.png' %}" alt="FoodVerse"><span>Food<span>Verse</span></span></a>
         <div class="fv-verify-icon" aria-hidden="true">🔄</div>
-
         <h1>Resend Verification Link</h1>
-        <p class="fv-verify-lead">
-            Enter your registered email address and we'll send a fresh verification link from <span class="fv-sender-pill">{{ sender_email }}</span>.
-        </p>
-
+        <p class="fv-verify-lead">Enter your registered email address and we'll send a fresh verification link from <span class="fv-sender-pill">{{ sender_email }}</span>.</p>
         {% if messages %}
-            <div class="fv-auth-alerts">
-                {% for message in messages %}
-                    <div class="fv-auth-alert {% if 'error' in message.tags %}is-error{% elif 'success' in message.tags %}is-success{% elif 'warning' in message.tags %}is-warning{% else %}is-info{% endif %}" role="alert">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
+        <div class="fv-auth-alerts">
+            {% for message in messages %}<div class="fv-auth-alert {{ message.tags|alert_variant }}" role="alert">{{ message }}</div>{% endfor %}
+        </div>
         {% endif %}
-
         <form method="POST" action="{% url 'resend_verification' %}" class="fv-auth-form fv-verify-form">
             {% csrf_token %}
-            <div class="fv-auth-field">
-                <label for="id_resend_email">Registered Email Address</label>
-                <input
-                    id="id_resend_email"
-                    type="email"
-                    name="email"
-                    placeholder="you@example.com"
-                    autocomplete="email"
-                    value="{{ email|default:'' }}"
-                    required>
-            </div>
+            <div class="fv-auth-field">{{ form.email.label_tag }}{{ form.email }}</div>
             <button type="submit" class="fv-auth-submit">Send Verification Email →</button>
         </form>
-
-        <div class="fv-auth-footer">
-            <span>Already verified?</span>
-            <a href="{% url 'login' %}">Sign in</a>
-        </div>
+        <div class="fv-auth-footer"><span>Already verified?</span><a href="{% url 'login' %}">Sign in</a></div>
     </main>
 </div>
-
 {% endblock %}
