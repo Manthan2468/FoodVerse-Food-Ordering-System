@@ -8,7 +8,7 @@ FoodVerse is a full-stack Django web application for discovering local restauran
 
 ### 🔐 Authentication & Email Verification
 - **Sign Up & Sign In** with full server-side and client-side validation (email format, 10-digit phone, username rules, password strength checklist, and duplicate checks).
-- **Email Verification Before Account Creation** — verification emails are sent via Gmail SMTP (`food.verse.india.official@gmail.com`) with a signed, tamper-proof **24-hour link**. User and profile records are saved to the database **only after the email is verified**.
+- **Email Verification Before Account Creation** - verification emails are sent via Gmail SMTP (`food.verse.india.official@gmail.com`) with a signed, tamper-proof **24-hour link**. User and profile records are saved to the database **only after the email is verified**.
 - **Resend Verification** workflow and clear inline error/warning/success alerts.
 - **Isolated Admin Session** — custom `SeparateAdminSessionMiddleware` stores Django Admin logins in `admin_sessionid` (`Path=/admin/`) and storefront logins in `sessionid` (`Path=/`), so signing into `/admin/` never logs you into the website automatically.
 
