@@ -6,94 +6,86 @@
 <section class="rest-page">
   <div class="container">
 
-    <!-- HEADER -->
     <div class="pl-header">
       <span class="pl-badge">🍽️ Partner Kitchens</span>
       <h2>Restaurants</h2>
       <p>
         {% if query %}
-          Showing restaurants matching "<strong>{{ query }}</strong>"
+        Showing restaurants matching "<strong>{{ query }}</strong>"
         {% else %}
-          Explore the best restaurants near you and browse their fresh menus
+        Explore the best restaurants near you and browse their fresh menus
         {% endif %}
       </p>
     </div>
 
-    <!-- SEARCH BAR -->
     <div class="menu-filter-bar">
       <form method="GET" action="{% url 'restaurant' %}" class="menu-search-form">
-        <input type="text"
-               id="restSearchInput"
-               name="q"
-               value="{{ query }}"
-               placeholder="Search restaurants by name or location..."
-               aria-label="Search restaurants">
-        <button type="button"
-                id="restClearInputBtn"
-                class="menu-inline-clear{% if query %} visible{% endif %}"
-                title="Clear text"
-                aria-label="Clear search text">×</button>
+        <input type="text" id="restSearchInput" name="q" value="{{ query }}"
+          placeholder="Search restaurants by name or location..." aria-label="Search restaurants">
+        <button type="button" id="restClearInputBtn" class="menu-inline-clear{% if query %} visible{% endif %}"
+          title="Clear text" aria-label="Clear search text">×</button>
         <button type="submit" class="menu-search-btn">Search</button>
-        <a href="{% url 'restaurant' %}" class="menu-clear-btn" id="restResetBtn">Clear</a>
+        <a href="{% url 'restaurant' %}" class="menu-clear-btn" id="restResetBtn"
+          data-has-query="{% if query %}true{% else %}false{% endif %}">Clear</a>
       </form>
     </div>
 
     {% if restaurant %}
-      <div class="rest-list">
-        {% for r in restaurant %}
-        <article class="rest-card">
+    <div class="rest-list">
+      {% for r in restaurant %}
+      <article class="rest-card">
 
-          <div class="rest-card-img">
-            <img src="{{ r.image.url }}" alt="{{ r.name }}">
-            <span class="pl-rating-badge">⭐ {{ r.rating }} / 5</span>
+        <div class="rest-card-img">
+          <img src="{{ r.image.url }}" alt="{{ r.name }}">
+          <span class="pl-rating-badge">⭐ {{ r.rating }} / 5</span>
+        </div>
+
+        <div class="rest-card-body">
+          <div class="rest-card-top">
+            <h2>{{ r.name }}</h2>
+            <span class="rest-time-pill">⏱ {{ r.time_to_deliver }}</span>
           </div>
 
-          <div class="rest-card-body">
-            <div class="rest-card-top">
-              <h2>{{ r.name }}</h2>
-              <span class="rest-time-pill">⏱ {{ r.time_to_deliver }}</span>
-            </div>
+          <p class="rest-card-desc">{{ r.restaurant_description }}</p>
 
-            <p class="rest-card-desc">{{ r.restaurant_description }}</p>
-
-            <div class="rest-meta-grid">
-              <span>📍 {{ r.location }}</span>
-              <span>⏰ {{ r.opening_hours }} – {{ r.closed_hours }}</span>
-            </div>
-
-            <div class="rest-card-actions">
-              <a href="{% url 'view_menu' r.id %}" class="pl-btn-primary">View Menu →</a>
-            </div>
+          <div class="rest-meta-grid">
+            <span>📍 {{ r.location }}</span>
+            <span>⏰ {{ r.opening_hours }} – {{ r.closed_hours }}</span>
           </div>
 
-        </article>
-        {% endfor %}
-      </div>
+          <div class="rest-card-actions">
+            <a href="{% url 'view_menu' r.id %}" class="pl-btn-primary">View Menu →</a>
+          </div>
+        </div>
+
+      </article>
+      {% endfor %}
+    </div>
     {% else %}
-      <div class="pl-empty-card">
-        <div class="pl-empty-visual">
-          <div class="pl-empty-ring"></div>
-          <div class="pl-empty-icon">🍴</div>
-          <span class="pl-float-dot pl-dot-1">🍕</span>
-          <span class="pl-float-dot pl-dot-2">🍔</span>
-          <span class="pl-float-dot pl-dot-3">✨</span>
-        </div>
-
-        <span class="pl-empty-tag">No Match</span>
-        <h3>No Restaurants Found</h3>
-        <p>
-          {% if query %}
-            We couldn't find any restaurant matching "<strong>{{ query }}</strong>".
-          {% else %}
-            No partner restaurants are listed yet.
-          {% endif %}
-        </p>
-
-        <div class="pl-empty-actions">
-          <a href="{% url 'restaurant' %}" class="pl-btn-primary">View All Restaurants</a>
-          <a href="{% url 'menu' %}" class="pl-btn-outline">Explore Menu</a>
-        </div>
+    <div class="pl-empty-card">
+      <div class="pl-empty-visual">
+        <div class="pl-empty-ring"></div>
+        <div class="pl-empty-icon">🍴</div>
+        <span class="pl-float-dot pl-dot-1">🍕</span>
+        <span class="pl-float-dot pl-dot-2">🍔</span>
+        <span class="pl-float-dot pl-dot-3">✨</span>
       </div>
+
+      <span class="pl-empty-tag">No Match</span>
+      <h3>No Restaurants Found</h3>
+      <p>
+        {% if query %}
+        We couldn't find any restaurant matching "<strong>{{ query }}</strong>".
+        {% else %}
+        No partner restaurants are listed yet.
+        {% endif %}
+      </p>
+
+      <div class="pl-empty-actions">
+        <a href="{% url 'restaurant' %}" class="pl-btn-primary">View All Restaurants</a>
+        <a href="{% url 'menu' %}" class="pl-btn-outline">Explore Menu</a>
+      </div>
+    </div>
     {% endif %}
 
   </div>
@@ -116,7 +108,8 @@
 
     if (resetBtn) {
       resetBtn.addEventListener('click', (e) => {
-        if (!{{ query|yesno:"true,false" }}) {
+        const hasQuery = resetBtn.dataset.hasQuery === 'true';
+        if (!hasQuery) {
           e.preventDefault();
           input.value = '';
           toggleClear();

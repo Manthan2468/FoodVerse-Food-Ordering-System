@@ -7,19 +7,26 @@
       <h1>Update Address</h1>
       <p>Modify your saved delivery details below</p>
     </div>
-    <div class="fv-addr-toolbar"><a href="{% url 'change_address' %}" class="fv-addr-back-link">← Back to Saved Addresses</a></div>
+    <div class="fv-addr-toolbar"><a href="{% url 'change_address' %}" class="fv-addr-back-link">← Back to Saved
+        Addresses</a></div>
     <div class="fv-form-card">
       <form method="POST" class="fv-addr-form">
         {% csrf_token %}
         <div class="fv-form-grid-2">
-          <div class="fv-field"><label for="id_full_name">{{ form.full_name.label }} <span class="fv-req">*</span></label>{{ form.full_name }}</div>
-          <div class="fv-field"><label for="id_phone">{{ form.phone.label }} <span class="fv-req">*</span></label>{{ form.phone }}</div>
+          <div class="fv-field"><label for="id_full_name">{{ form.full_name.label }} <span
+                class="fv-req">*</span></label>{{ form.full_name }}</div>
+          <div class="fv-field"><label for="id_phone">{{ form.phone.label }} <span class="fv-req">*</span></label>{{
+            form.phone }}</div>
         </div>
-        <div class="fv-field"><label for="id_address">{{ form.address.label }} <span class="fv-req">*</span></label>{{ form.address }}</div>
+        <div class="fv-field"><label for="id_address">{{ form.address.label }} <span class="fv-req">*</span></label>{{
+          form.address }}</div>
         <div class="fv-form-grid-3">
-          <div class="fv-field"><label for="id_city">{{ form.city.label }} <span class="fv-req">*</span></label>{{ form.city }}</div>
-          <div class="fv-field"><label for="id_state">{{ form.state.label }} <span class="fv-req">*</span></label>{{ form.state }}</div>
-          <div class="fv-field"><label for="id_pincode">{{ form.pincode.label }} <span class="fv-req">*</span></label>{{ form.pincode }}</div>
+          <div class="fv-field"><label for="id_city">{{ form.city.label }} <span class="fv-req">*</span></label>{{
+            form.city }}</div>
+          <div class="fv-field"><label for="id_state">{{ form.state.label }} <span class="fv-req">*</span></label>{{
+            form.state }}</div>
+          <div class="fv-field"><label for="id_pincode">{{ form.pincode.label }} <span class="fv-req">*</span></label>{{
+            form.pincode }}</div>
         </div>
         <div class="fv-form-actions">
           <a href="{% url 'change_address' %}" class="fv-saved-btn-outline fv-form-cancel">Cancel</a>

@@ -1,17 +1,13 @@
-"""Comprehensive tests for cart pricing, addresses, orders, and Razorpay verification."""
-
 import hashlib
 import hmac
 import json
 import shutil
 import tempfile
 from decimal import Decimal
-
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from orders.forms import DeliveryAddressForm
 from orders.models import Cart, CartItem, DeliveryAddress, Order
 from orders.services import (
@@ -33,8 +29,6 @@ def _dummy_image(name: str = "img.gif") -> SimpleUploadedFile:
 
 
 class PricingAndRazorpayServiceTests(TestCase):
-    """Test delivery fees, tax totals, and HMAC signature validation."""
-
     def test_delivery_fee_thresholds(self):
         self.assertEqual(calculate_delivery_fee(Decimal("0")), Decimal("0"))
         self.assertEqual(calculate_delivery_fee(Decimal("150")), Decimal("50"))
@@ -71,8 +65,6 @@ class PricingAndRazorpayServiceTests(TestCase):
 
 
 class DeliveryAddressFormTests(TestCase):
-    """Ensure address form rejects blank whitespace and saves valid records."""
-
     def test_valid_and_invalid_address_form(self):
         valid = DeliveryAddressForm(
             data={
@@ -106,8 +98,6 @@ _TEST_MEDIA_DIR = tempfile.mkdtemp(prefix="fv_orders_test_")
 
 @override_settings(MEDIA_ROOT=_TEST_MEDIA_DIR)
 class OrderFlowIntegrationTests(TestCase):
-    """End-to-end tests for cart, address CRUD, COD checkout, cancellation, and authz."""
-
     @classmethod
     def tearDownClass(cls):
         super().tearDownClass()

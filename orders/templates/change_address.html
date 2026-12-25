@@ -6,28 +6,26 @@
 <section class="fv-addr-page">
   <div class="fv-addr-container">
 
-    <!-- Header -->
     <div class="fv-cart-header">
       <span class="fv-cart-badge">📍 Saved Addresses</span>
       <h1>Change Address</h1>
       <p>
         {% if addresses %}
-          {{ addresses|length }} saved address{{ addresses|length|pluralize:"es" }} — choose your default delivery location
+        {{ addresses|length }} saved address{{ addresses|length|pluralize:"es" }} — choose your default delivery
+        location
         {% else %}
-          Manage where your FoodVerse orders are delivered
+        Manage where your FoodVerse orders are delivered
         {% endif %}
       </p>
     </div>
 
     {% if addresses %}
 
-    <!-- Toolbar -->
     <div class="fv-addr-toolbar">
       <a href="{% url 'checkout' %}" class="fv-addr-back-link">← Back to Checkout</a>
       <a href="{% url 'add_new_address' %}" class="fv-addr-add-top">+ Add New Address</a>
     </div>
 
-    <!-- Address Grid -->
     <div class="fv-addr-grid">
       {% for address in addresses %}
       <article class="fv-saved-card{% if address.is_default %} is-default{% endif %}">
@@ -38,7 +36,7 @@
             <h3>{{ address.full_name }}</h3>
           </div>
           {% if address.is_default %}
-            <span class="fv-addr-tag">✓ Default</span>
+          <span class="fv-addr-tag">✓ Default</span>
           {% endif %}
         </div>
 
@@ -52,9 +50,9 @@
 
         <div class="fv-saved-actions">
           {% if address.is_default %}
-            <span class="fv-saved-active-note">Delivering here</span>
+          <span class="fv-saved-active-note">Delivering here</span>
           {% else %}
-            <a href="{% url 'make_default_address' address.id %}" class="fv-saved-btn-primary">Set as Default</a>
+          <a href="{% url 'make_default_address' address.id %}" class="fv-saved-btn-primary">Set as Default</a>
           {% endif %}
           <a href="{% url 'update_address' address.id %}" class="fv-saved-btn-outline">Edit</a>
         </div>
@@ -62,7 +60,6 @@
       </article>
       {% endfor %}
 
-      <!-- Add New Address Tile -->
       <a href="{% url 'add_new_address' %}" class="fv-saved-add-tile">
         <span class="fv-saved-add-circle">+</span>
         <strong>Add New Address</strong>
@@ -72,7 +69,6 @@
 
     {% else %}
 
-    <!-- Empty State -->
     <div class="fv-addr-empty-card">
       <div class="fv-addr-empty-badge" aria-hidden="true">🏠</div>
       <h2>No Saved Addresses Yet</h2>

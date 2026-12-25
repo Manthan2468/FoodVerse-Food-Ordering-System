@@ -1,9 +1,5 @@
-"""Reusable query selectors for categories, dishes, and restaurants."""
-
 from typing import List, Optional, Tuple
-
 from django.db.models import Q, QuerySet
-
 from products.models import Category, Product, Restaurant
 
 
@@ -13,12 +9,10 @@ DEFAULT_POPULAR_LIMIT = 12
 
 
 def get_featured_categories(limit: int = DEFAULT_CATEGORY_LIMIT) -> QuerySet[Category]:
-    """Return top categories ordered by primary key for navigation pills."""
     return Category.objects.all().order_by("id")[:limit]
 
 
 def get_available_products() -> QuerySet[Product]:
-    """Return available products with related category and restaurant loaded."""
     return Product.objects.filter(is_available=True).select_related(
         "category",
         "restaurant",
@@ -26,12 +20,10 @@ def get_available_products() -> QuerySet[Product]:
 
 
 def get_suggested_products(limit: int = DEFAULT_SUGGESTION_LIMIT) -> QuerySet[Product]:
-    """Return fallback popular dishes when a filter or search returns empty."""
     return get_available_products().order_by("-is_popular", "-rating")[:limit]
 
 
 def resolve_category_filter(category_param: str) -> Tuple[Optional[int], str]:
-    """Parse a raw category GET param into ``(category_id, category_name)``."""
     cleaned = (category_param or "").strip()
     if not cleaned.isdigit():
         return None, ""
@@ -41,7 +33,6 @@ def resolve_category_filter(category_param: str) -> Tuple[Optional[int], str]:
 
 
 def search_restaurants(query: str) -> QuerySet[Restaurant]:
-    """Filter restaurants by name, location, or description."""
     qs = Restaurant.objects.all().order_by("-rating")
     cleaned = (query or "").strip()
     if cleaned:
@@ -54,7 +45,6 @@ def search_restaurants(query: str) -> QuerySet[Restaurant]:
 
 
 def filter_popular_dishes(category_param: str, limit: int = DEFAULT_POPULAR_LIMIT):
-    """Return popular dishes, active category metadata, and fallback suggestions."""
     dishes = get_available_products()
     active_category, active_category_name = resolve_category_filter(category_param)
     if active_category is not None:
@@ -65,7 +55,6 @@ def filter_popular_dishes(category_param: str, limit: int = DEFAULT_POPULAR_LIMI
 
 
 def filter_menu_items(query: str, category_param: str):
-    """Filter menu products and matching restaurants for the menu search page."""
     cleaned_query = (query or "").strip()
     menus = get_available_products().order_by("-rating")
     active_category, active_category_name = resolve_category_filter(category_param)

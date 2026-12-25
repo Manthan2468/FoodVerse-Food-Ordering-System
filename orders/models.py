@@ -3,8 +3,6 @@ from django.contrib.auth.models import User
 from products.models import Product, Restaurant
 
 
-# ================= CART =================
-
 class Cart(models.Model):
     user = models.ForeignKey(User,on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -24,7 +22,6 @@ class CartItem(models.Model):
     def __str__(self):
         return self.product.name
 
-# ================= ADDRESS =================
 
 class DeliveryAddress(models.Model):
 
@@ -40,8 +37,6 @@ class DeliveryAddress(models.Model):
     def __str__(self):
         return self.full_name
 
-
-# ================= ORDER =================
 
 class Order(models.Model):
 
@@ -73,8 +68,6 @@ class Order(models.Model):
         return f"Order #{self.id}"
 
 
-
-# ================= ORDER ITEMS =================
 
 class OrderItem(models.Model):
 

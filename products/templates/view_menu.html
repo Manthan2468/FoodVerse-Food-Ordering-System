@@ -6,7 +6,6 @@
 <section class="vm2-page">
   <div class="container">
 
-    <!-- RESTAURANT HERO -->
     <div class="vm2-hero">
       <div class="vm2-hero-img">
         <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
@@ -26,53 +25,53 @@
       </div>
     </div>
 
-    <!-- MENU GRID -->
     {% if menu %}
-      <div class="matched-section-head">
-        <h4>🍽️ Available Dishes</h4>
-        <span>{{ menu|length }} item{{ menu|length|pluralize }}</span>
-      </div>
+    <div class="matched-section-head">
+      <h4>🍽️ Available Dishes</h4>
+      <span>{{ menu|length }} item{{ menu|length|pluralize }}</span>
+    </div>
 
-      <div class="product-grid">
-        {% for item in menu %}
-        <div class="product-card pl-card">
-          <div class="product-image">
-            <img src="{{ item.image.url }}" alt="{{ item.name }}">
-            <span class="pl-rating-badge">⭐ {{ item.rating }}</span>
-          </div>
+    <div class="product-grid">
+      {% for item in menu %}
+      <div class="product-card pl-card">
+        <div class="product-image">
+          <img src="{{ item.image.url }}" alt="{{ item.name }}">
+          <span class="pl-rating-badge">⭐ {{ item.rating }}</span>
+        </div>
 
-          <div class="product-info">
-            <h3>{{ item.name }}</h3>
-            <p class="category">{{ item.category.name }}</p>
-            <p class="desc">{{ item.description|truncatechars:75 }}</p>
+        <div class="product-info">
+          <h3>{{ item.name }}</h3>
+          <p class="category">{{ item.category.name }}</p>
+          <p class="desc">{{ item.description|truncatechars:75 }}</p>
 
-            <div class="bottom-row pl-bottom-row">
-              <span class="price">₹ {{ item.price }}</span>
-              <a href="/add_item_cart/{{ item.id }}" class="add-btn text-decoration-none">Add +</a>
-            </div>
+          <div class="bottom-row pl-bottom-row">
+            <span class="price">₹ {{ item.price }}</span>
+            <a href="/add_item_cart/{{ item.id }}" class="add-btn text-decoration-none">Add +</a>
           </div>
         </div>
-        {% endfor %}
       </div>
+      {% endfor %}
+    </div>
     {% else %}
-      <div class="pl-empty-card">
-        <div class="pl-empty-visual">
-          <div class="pl-empty-ring"></div>
-          <div class="pl-empty-icon">👨‍🍳</div>
-          <span class="pl-float-dot pl-dot-1">🍕</span>
-          <span class="pl-float-dot pl-dot-2">🍔</span>
-          <span class="pl-float-dot pl-dot-3">✨</span>
-        </div>
-
-        <span class="pl-empty-tag">Coming Soon</span>
-        <h3>{{ restaurant.name }}'s Menu Is Cooking Up!</h3>
-        <p>No dishes are listed for <strong>{{ restaurant.name }}</strong> yet. Check out other restaurants or our full menu!</p>
-
-        <div class="pl-empty-actions">
-          <a href="{% url 'menu' %}" class="pl-btn-primary">Explore All Menu</a>
-          <a href="{% url 'restaurant' %}" class="pl-btn-outline">Browse Restaurants</a>
-        </div>
+    <div class="pl-empty-card">
+      <div class="pl-empty-visual">
+        <div class="pl-empty-ring"></div>
+        <div class="pl-empty-icon">👨‍🍳</div>
+        <span class="pl-float-dot pl-dot-1">🍕</span>
+        <span class="pl-float-dot pl-dot-2">🍔</span>
+        <span class="pl-float-dot pl-dot-3">✨</span>
       </div>
+
+      <span class="pl-empty-tag">Coming Soon</span>
+      <h3>{{ restaurant.name }}'s Menu Is Cooking Up!</h3>
+      <p>No dishes are listed for <strong>{{ restaurant.name }}</strong> yet. Check out other restaurants or our full
+        menu!</p>
+
+      <div class="pl-empty-actions">
+        <a href="{% url 'menu' %}" class="pl-btn-primary">Explore All Menu</a>
+        <a href="{% url 'restaurant' %}" class="pl-btn-outline">Browse Restaurants</a>
+      </div>
+    </div>
     {% endif %}
 
   </div>

@@ -1,7 +1,4 @@
-"""Comprehensive unit and view tests for the FoodVerse ``core`` app."""
-
 from decimal import Decimal
-
 from django.contrib.auth.models import User
 from django.core import mail
 from django.template import Context, Template
@@ -35,8 +32,6 @@ from core.templatetags.foodverse_tags import (
 
 
 class CoreContentStructureTests(TestCase):
-    """Ensure structured content definitions remain complete and valid."""
-
     def test_legal_pages_contain_numbered_sections(self):
         for page in (TERMS_PAGE, PRIVACY_PAGE):
             self.assertEqual(len(page.sections), 8)
@@ -59,8 +54,6 @@ class CoreContentStructureTests(TestCase):
 
 
 class CoreHelperAndTemplateTagTests(TestCase):
-    """Verify category emoji lookup, formatting filters, and template tags."""
-
     def test_category_emoji_lookup(self):
         self.assertEqual(get_category_emoji("Pizza"), "🍕")
         self.assertEqual(get_category_emoji("  burgers "), "🍔")
@@ -107,8 +100,6 @@ class CoreHelperAndTemplateTagTests(TestCase):
 
 
 class ContactFormTests(TestCase):
-    """Validate contact form fields and email formatting."""
-
     def test_valid_contact_form(self):
         form = ContactForm(
             data={
@@ -158,8 +149,6 @@ class ContactFormTests(TestCase):
 
 
 class CoreViewTests(TestCase):
-    """Integration tests for public FoodVerse core views."""
-
     def setUp(self):
         self.faq_orders = FAQ.objects.create(
             question="How do I cancel an order?",

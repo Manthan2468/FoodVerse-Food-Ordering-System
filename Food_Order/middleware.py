@@ -1,5 +1,4 @@
 import time
-
 from django.conf import settings
 from django.contrib.sessions.backends.base import UpdateError
 from django.contrib.sessions.exceptions import SessionInterrupted
@@ -9,8 +8,6 @@ from django.utils.http import http_date
 
 
 class SeparateAdminSessionMiddleware(SessionMiddleware):
-    """Use an isolated session cookie for /admin/ so admin logins never leak to the website."""
-
     @staticmethod
     def _cookie_config(request):
         path = request.path_info or ""

@@ -9,14 +9,14 @@
         <div class="pay-header">
             <span class="pay-badge">🔒 Secure Razorpay Checkout</span>
             <h1>Complete Payment</h1>
-            <p>Your order will be added to <strong>My Orders</strong> and your cart cleared only after payment succeeds.</p>
+            <p>Your order will be added to <strong>My Orders</strong> and your cart cleared only after payment succeeds.
+            </p>
         </div>
 
         <div id="payAlert" class="pay-alert" style="display:none;" role="alert"></div>
 
         <div class="pay-grid">
 
-            <!-- LEFT SIDE -->
             <div class="pay-left">
 
                 <div class="pay-card pay-amount-card">
@@ -24,9 +24,10 @@
                     <div class="pay-amount">₹{{ amount|floatformat:2 }}</div>
                     <p class="pay-sub">
                         {% if not razorpay_fallback %}
-                            Pay securely using UPI, Debit/Credit Card, Net Banking, or Wallets via Razorpay.
+                        Pay securely using UPI, Debit/Credit Card, Net Banking, or Wallets via Razorpay.
                         {% else %}
-                            Live Razorpay gateway could not be reached ({{ razorpay_error }}). Use test payment below to finish.
+                        Live Razorpay gateway could not be reached ({{ razorpay_error }}). Use test payment below to
+                        finish.
                         {% endif %}
                     </p>
 
@@ -66,7 +67,6 @@
 
             </div>
 
-            <!-- RIGHT SIDE -->
             <div class="pay-right">
                 <div class="pay-card pay-summary-card">
                     <h3>Order Summary</h3>
@@ -137,108 +137,108 @@
 </section>
 
 <script>
-const csrfToken = "{{ csrf_token }}";
-const payAlert = document.getElementById('payAlert');
+    const csrfToken = "{{ csrf_token }}";
+    const payAlert = document.getElementById('payAlert');
 
-function showPayAlert(message, type) {
-    payAlert.textContent = message;
-    payAlert.className = 'pay-alert pay-alert-' + type;
-    payAlert.style.display = 'block';
-    payAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
-function completeVerification(payload, triggerBtn) {
-    if (triggerBtn) {
-        triggerBtn.disabled = true;
-        triggerBtn.dataset.origText = triggerBtn.textContent;
-        triggerBtn.textContent = 'Verifying payment...';
+    function showPayAlert(message, type) {
+        payAlert.textContent = message;
+        payAlert.className = 'pay-alert pay-alert-' + type;
+        payAlert.style.display = 'block';
+        payAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    fetch("{% url 'verify_payment' %}", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken
-        },
-        body: JSON.stringify(payload)
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.status === "success") {
-            showPayAlert("Payment successful! Creating your order and clearing your cart...", "success");
-            window.location.href = "/order_success/" + data.order_id + "/";
-        } else {
-            showPayAlert("Payment verification failed: " + (data.error || "Please try again."), "error");
-            if (triggerBtn) {
-                triggerBtn.disabled = false;
-                triggerBtn.textContent = triggerBtn.dataset.origText;
-            }
-        }
-    })
-    .catch(() => {
-        showPayAlert("Network error while verifying payment. Your cart items are safe — please try again.", "error");
+    function completeVerification(payload, triggerBtn) {
         if (triggerBtn) {
-            triggerBtn.disabled = false;
-            triggerBtn.textContent = triggerBtn.dataset.origText;
+            triggerBtn.disabled = true;
+            triggerBtn.dataset.origText = triggerBtn.textContent;
+            triggerBtn.textContent = 'Verifying payment...';
         }
-    });
-}
 
-const testPayBtn = document.getElementById('test-pay-btn');
-if (testPayBtn) {
-    testPayBtn.addEventListener('click', function () {
-        completeVerification({ test_mode: true }, testPayBtn);
-    });
-}
+        fetch("{% url 'verify_payment' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken
+            },
+            body: JSON.stringify(payload)
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    showPayAlert("Payment successful! Creating your order and clearing your cart...", "success");
+                    window.location.href = "/order_success/" + data.order_id + "/";
+                } else {
+                    showPayAlert("Payment verification failed: " + (data.error || "Please try again."), "error");
+                    if (triggerBtn) {
+                        triggerBtn.disabled = false;
+                        triggerBtn.textContent = triggerBtn.dataset.origText;
+                    }
+                }
+            })
+            .catch(() => {
+                showPayAlert("Network error while verifying payment. Your cart items are safe — please try again.", "error");
+                if (triggerBtn) {
+                    triggerBtn.disabled = false;
+                    triggerBtn.textContent = triggerBtn.dataset.origText;
+                }
+            });
+    }
+
+    const testPayBtn = document.getElementById('test-pay-btn');
+    if (testPayBtn) {
+        testPayBtn.addEventListener('click', function () {
+            completeVerification({ test_mode: true }, testPayBtn);
+        });
+    }
 </script>
 
 {% if not razorpay_fallback %}
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-const payBtn = document.getElementById('pay-btn');
-if (payBtn && typeof Razorpay !== 'undefined') {
-    const options = {
-        "key": "{{ razorpay_key }}",
-        "amount": "{{ payment.amount }}",
-        "currency": "INR",
-        "name": "FoodVerse",
-        "description": "FoodVerse Order Payment",
-        "order_id": "{{ payment.id }}",
-        "handler": function (response) {
-            completeVerification({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature
-            }, payBtn);
-        },
-        "modal": {
-            "ondismiss": function () {
-                showPayAlert("Payment cancelled. Your items are still in your cart — click Pay when ready.", "warning");
+    const payBtn = document.getElementById('pay-btn');
+    if (payBtn && typeof Razorpay !== 'undefined') {
+        const options = {
+            "key": "{{ razorpay_key }}",
+            "amount": "{{ payment.amount }}",
+            "currency": "INR",
+            "name": "FoodVerse",
+            "description": "FoodVerse Order Payment",
+            "order_id": "{{ payment.id }}",
+            "handler": function (response) {
+                completeVerification({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                }, payBtn);
+            },
+            "modal": {
+                "ondismiss": function () {
+                    showPayAlert("Payment cancelled. Your items are still in your cart — click Pay when ready.", "warning");
+                }
+            },
+            "prefill": {
+                "name": "{{ request.user.get_full_name|default:request.user.username|escapejs }}",
+                "email": "{{ request.user.email|default:''|escapejs }}",
+                "contact": "{{ address.phone|default:''|escapejs }}"
+            },
+            "theme": {
+                "color": "#E8571A"
             }
-        },
-        "prefill": {
-            "name": "{{ request.user.get_full_name|default:request.user.username|escapejs }}",
-            "email": "{{ request.user.email|default:''|escapejs }}",
-            "contact": "{{ address.phone|default:''|escapejs }}"
-        },
-        "theme": {
-            "color": "#E8571A"
-        }
-    };
+        };
 
-    const rzp = new Razorpay(options);
-    rzp.on('payment.failed', function (resp) {
-        const reason = resp && resp.error && resp.error.description ? resp.error.description : 'Payment failed.';
-        showPayAlert("Payment failed: " + reason + " Your items remain in your cart.", "error");
-    });
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (resp) {
+            const reason = resp && resp.error && resp.error.description ? resp.error.description : 'Payment failed.';
+            showPayAlert("Payment failed: " + reason + " Your items remain in your cart.", "error");
+        });
 
-    payBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        rzp.open();
-    });
-} else if (payBtn) {
-    showPayAlert("Razorpay checkout script failed to load. Please check your internet connection and reload.", "error");
-}
+        payBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            rzp.open();
+        });
+    } else if (payBtn) {
+        showPayAlert("Razorpay checkout script failed to load. Please check your internet connection and reload.", "error");
+    }
 </script>
 {% endif %}
 

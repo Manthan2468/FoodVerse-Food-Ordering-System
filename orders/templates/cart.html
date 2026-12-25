@@ -6,41 +6,39 @@
 <section class="fv-cart-page">
   <div class="fv-cart-container">
 
-    <!-- Header -->
     <div class="fv-cart-header">
       <span class="fv-cart-badge">🛒 Shopping Cart</span>
       <h1>Your Cart</h1>
       <p>
         {% if cart_items %}
-          {{ total_quantity }} item{{ total_quantity|pluralize }} ready — review your selections before checkout
+        {{ total_quantity }} item{{ total_quantity|pluralize }} ready — review your selections before checkout
         {% else %}
-          Review your delicious selections before checkout
+        Review your delicious selections before checkout
         {% endif %}
       </p>
     </div>
 
     {% if cart_items %}
 
-    <!-- Free Delivery Progress Banner -->
     <div class="fv-delivery-banner{% if delivery_charges == 0 %} is-free{% endif %}">
       {% if delivery_charges == 0 %}
-        <div class="fv-delivery-text">
-          <span>🎉 Awesome! You unlocked <strong>FREE Delivery</strong> on this order.</span>
-        </div>
+      <div class="fv-delivery-text">
+        <span>🎉 Awesome! You unlocked <strong>FREE Delivery</strong> on this order.</span>
+      </div>
       {% else %}
-        <div class="fv-delivery-text">
-          <span>Add <strong>₹{{ free_delivery_remaining|floatformat:0 }}</strong> more to unlock <strong>FREE Delivery</strong>!</span>
-          <span class="fv-delivery-pct">{{ free_delivery_pct }}%</span>
-        </div>
-        <div class="fv-delivery-track">
-          <div class="fv-delivery-fill" style="width: {{ free_delivery_pct }}%;"></div>
-        </div>
+      <div class="fv-delivery-text">
+        <span>Add <strong>₹{{ free_delivery_remaining|floatformat:0 }}</strong> more to unlock <strong>FREE
+            Delivery</strong>!</span>
+        <span class="fv-delivery-pct">{{ free_delivery_pct }}%</span>
+      </div>
+      <div class="fv-delivery-track">
+        <div class="fv-delivery-fill" data-pct="{{ free_delivery_pct }}"></div>
+      </div>
       {% endif %}
     </div>
 
     <div class="fv-cart-grid">
 
-      <!-- LEFT: Cart Items -->
       <div class="fv-cart-items">
         {% for item in cart_items %}
         <article class="fv-cart-card">
@@ -65,9 +63,8 @@
 
             <div class="fv-item-right">
               <strong class="fv-item-subtotal">₹{{ item.total_price|floatformat:2 }}</strong>
-              <a href="{% url 'remove_item' item.id %}"
-                 class="fv-remove-btn"
-                 onclick="return confirm('Remove {{ item.product.name|escapejs }} from your cart?');">
+              <a href="{% url 'remove_item' item.id %}" class="fv-remove-btn"
+                data-confirm="Remove {{ item.product.name }} from your cart?">
                 Remove
               </a>
             </div>
@@ -77,7 +74,6 @@
         {% endfor %}
       </div>
 
-      <!-- RIGHT: Order Summary -->
       <aside class="fv-summary-card">
         <h3>Order Summary</h3>
 
@@ -113,7 +109,6 @@
 
     {% else %}
 
-    <!-- Empty Cart State -->
     <div class="fv-empty-cart">
       <div class="fv-empty-img-wrap">
         <img src="{% static 'Images/empty-cart.png' %}" alt="Empty Cart">

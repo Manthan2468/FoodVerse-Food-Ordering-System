@@ -6,22 +6,20 @@
 <section class="track-page">
     <div class="track-container">
 
-        <!-- Header -->
         <div class="track-header">
             <span class="track-badge">
                 {% if order.is_cancelled or order.order_status == 'Cancelled' %}
-                    ❌ Order Cancelled
+                ❌ Order Cancelled
                 {% elif order.order_status == 'Delivered' %}
-                    ✅ Order Delivered
+                ✅ Order Delivered
                 {% else %}
-                    🛵 Live Order Tracking
+                🛵 Live Order Tracking
                 {% endif %}
             </span>
             <h1>Track Your Order</h1>
             <p>Order <strong>#{{ order.id }}</strong> • Placed on {{ order.order_date|date:"d M Y, h:i A" }}</p>
         </div>
 
-        <!-- Restaurant & Status Card -->
         <div class="track-card track-rest-card">
             <div class="track-rest-info">
                 <img src="{{ order.restaurant.image.url }}" alt="{{ order.restaurant.name }}" class="track-rest-img">
@@ -40,7 +38,6 @@
             </span>
         </div>
 
-        <!-- Progress Timeline (or Cancelled Banner) -->
         {% if order.is_cancelled or order.order_status == 'Cancelled' %}
         <div class="track-card track-cancelled-card">
             <div class="track-cancelled-icon">❌</div>
@@ -51,8 +48,8 @@
         <div class="track-card track-timeline-card">
             <div class="track-steps">
 
-                <!-- Step 1: Pending / Confirmed -->
-                <div class="track-step{% if order.order_status == 'Pending' or order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Pending' %} is-current{% endif %}">
+                <div
+                    class="track-step{% if order.order_status == 'Pending' or order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Pending' %} is-current{% endif %}">
                     <div class="track-step-icon">
                         {% if order.order_status != 'Pending' %}✓{% else %}🧾{% endif %}
                     </div>
@@ -62,10 +59,11 @@
                     </div>
                 </div>
 
-                <!-- Step 2: Preparing -->
-                <div class="track-step{% if order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Preparing' %} is-current{% endif %}">
+                <div
+                    class="track-step{% if order.order_status == 'Preparing' or order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Preparing' %} is-current{% endif %}">
                     <div class="track-step-icon">
-                        {% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %}✓{% else %}👨‍🍳{% endif %}
+                        {% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %}✓{% else
+                        %}👨‍🍳{% endif %}
                     </div>
                     <div class="track-step-content">
                         <h4>Preparing Food</h4>
@@ -73,8 +71,8 @@
                     </div>
                 </div>
 
-                <!-- Step 3: Out for Delivery -->
-                <div class="track-step{% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Out for Delivery' %} is-current{% endif %}">
+                <div
+                    class="track-step{% if order.order_status == 'Out for Delivery' or order.order_status == 'Delivered' %} is-done{% endif %}{% if order.order_status == 'Out for Delivery' %} is-current{% endif %}">
                     <div class="track-step-icon">
                         {% if order.order_status == 'Delivered' %}✓{% else %}🛵{% endif %}
                     </div>
@@ -84,7 +82,6 @@
                     </div>
                 </div>
 
-                <!-- Step 4: Delivered -->
                 <div class="track-step{% if order.order_status == 'Delivered' %} is-done is-current{% endif %}">
                     <div class="track-step-icon">
                         {% if order.order_status == 'Delivered' %}✓{% else %}🍽️{% endif %}
@@ -106,10 +103,8 @@
         </div>
         {% endif %}
 
-        <!-- Order Details + Delivery Address Grid -->
         <div class="track-details-grid">
 
-            <!-- Order Items -->
             <div class="track-card">
                 <h3 class="track-section-title">Order Summary</h3>
 
@@ -134,7 +129,6 @@
                 </div>
             </div>
 
-            <!-- Delivery Address -->
             <div class="track-card track-address-card">
                 <h3 class="track-section-title">Delivery Address</h3>
 
@@ -153,25 +147,19 @@
 
         </div>
 
-        <!-- Actions -->
         <div class="track-actions">
             <a href="{% url 'my_orders' %}" class="track-btn-outline">← Back to My Orders</a>
 
             {% if not order.is_cancelled %}
-                {% if not order.is_paid %}
-                    {% if order.order_status == 'Pending' or order.order_status == 'Preparing' %}
-                    <a href="/cancel_order/{{ order.id }}/"
-                       class="track-btn-cancel"
-                       onclick="return confirm('Are you sure you want to cancel Order #{{ order.id }}?');">
-                        Cancel Order
-                    </a>
-                    {% endif %}
-                {% endif %}
-                {% if order.order_status == 'Delivered' %}
-                <a href="/add_review/{{ order.id }}/" class="track-btn-primary">
-                    Give Review ⭐
-                </a>
-                {% endif %}
+            {% if not order.is_paid %}
+            {% if order.order_status == 'Pending' or order.order_status == 'Preparing' %}
+            <a href="/cancel_order/{{ order.id }}/" class="track-btn-cancel"
+                onclick="return confirm('Are you sure you want to cancel Order #{{ order.id }}?');"> Cancel Order </a>
+            {% endif %}
+            {% endif %}
+            {% if order.order_status == 'Delivered' %}
+            <a href="/add_review/{{ order.id }}/" class="track-btn-primary"> Give Review ⭐ </a>
+            {% endif %}
             {% endif %}
         </div>
 

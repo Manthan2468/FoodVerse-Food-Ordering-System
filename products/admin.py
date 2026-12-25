@@ -1,7 +1,4 @@
-"""Django admin configuration for categories, restaurants, and menu products."""
-
 from django.contrib import admin
-
 from .models import Category, Product, Restaurant
 
 

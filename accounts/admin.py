@@ -1,7 +1,4 @@
-"""Django admin configuration for FoodVerse customer profiles."""
-
 from django.contrib import admin
-
 from .models import Profile
 
 

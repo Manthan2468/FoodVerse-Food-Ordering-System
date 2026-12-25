@@ -1,14 +1,10 @@
-"""Tests for product selectors, browsing views, search, and cart addition."""
-
 import shutil
 import tempfile
 from decimal import Decimal
-
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from orders.models import CartItem
 from products.models import Category, Product, Restaurant
 from products.selectors import (
@@ -33,8 +29,6 @@ _TEST_MEDIA_DIR = tempfile.mkdtemp(prefix="fv_products_test_")
 
 @override_settings(MEDIA_ROOT=_TEST_MEDIA_DIR)
 class ProductSelectorAndViewTests(TestCase):
-    """Verify product filtering selectors and authenticated catalog views."""
-
     @classmethod
     def tearDownClass(cls):
         super().tearDownClass()

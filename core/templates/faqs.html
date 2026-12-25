@@ -3,97 +3,90 @@
 
 <div class="faq-page">
 
-    <!-- Hero -->
+
     <section class="faq-hero">
         <div class="about-container">
             <span class="about-badge">❓ Help &amp; Support</span>
             <h1>Frequently Asked <span>Questions</span></h1>
             <p>Find quick answers about ordering, delivery, payments, cancellations, and reviews on FoodVerse.</p>
 
-            <!-- Search Bar -->
+
             <form method="GET" action="{% url 'faqs' %}" class="faq-search-form">
                 {% if active_category %}
-                    <input type="hidden" name="category" value="{{ active_category }}">
+                <input type="hidden" name="category" value="{{ active_category }}">
                 {% endif %}
-                <input type="text"
-                       id="faqSearchInput"
-                       name="q"
-                       value="{{ query }}"
-                       placeholder="Search your question..."
-                       aria-label="Search FAQs">
-                <button type="button"
-                        id="faqInlineClear"
-                        class="faq-inline-clear{% if query %} visible{% endif %}"
-                        title="Clear text"
-                        aria-label="Clear search text">×</button>
+                <input type="text" id="faqSearchInput" name="q" value="{{ query }}"
+                    placeholder="Search your question..." aria-label="Search FAQs">
+                <button type="button" id="faqInlineClear" class="faq-inline-clear{% if query %} visible{% endif %}"
+                    title="Clear text" aria-label="Clear search text">×</button>
                 <button type="submit" class="faq-search-btn">Search</button>
-                <a href="{% url 'faqs' %}" class="faq-clear-btn" id="faqResetBtn">Clear</a>
+                <a href="{% url 'faqs' %}" class="faq-clear-btn" id="faqResetBtn"
+                    data-has-filter="{% if query or active_category %}true{% else %}false{% endif %}">Clear</a>
             </form>
         </div>
     </section>
 
-    <!-- Main FAQ Content -->
+
     <section class="faq-main">
         <div class="about-container faq-container">
 
-            <!-- Category Pills -->
+
             <div class="faq-pills">
                 <a href="{% url 'faqs' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
-                   class="faq-pill{% if not active_category %} active{% endif %}">
+                    class="faq-pill{% if not active_category %} active{% endif %}">
                     All
                 </a>
                 {% for cat in categories %}
-                    <a href="{% url 'faqs' %}?category={{ cat|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}"
-                       class="faq-pill{% if active_category == cat %} active{% endif %}">
-                        {{ cat }}
-                    </a>
+                <a href="{% url 'faqs' %}?category={{ cat|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}"
+                    class="faq-pill{% if active_category == cat %} active{% endif %}">
+                    {{ cat }}
+                </a>
                 {% endfor %}
             </div>
 
-            <!-- Accordion List -->
+
             {% if faqs %}
-                <div class="faq-list" id="faqList">
-                    {% for faq in faqs %}
-                    <div class="faq-item{% if forloop.first %} is-open{% endif %}">
-                        <button type="button"
-                                class="faq-question"
-                                aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
-                            <div class="faq-q-left">
-                                <span class="faq-cat-tag">{{ faq.category }}</span>
-                                <span class="faq-q-text">{{ faq.question }}</span>
-                            </div>
-                            <span class="faq-toggle-icon" aria-hidden="true"></span>
-                        </button>
-                        <div class="faq-answer">
-                            <div class="faq-answer-inner">
-                                {{ faq.answer|linebreaksbr }}
-                            </div>
+            <div class="faq-list" id="faqList">
+                {% for faq in faqs %}
+                <div class="faq-item{% if forloop.first %} is-open{% endif %}">
+                    <button type="button" class="faq-question"
+                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                        <div class="faq-q-left">
+                            <span class="faq-cat-tag">{{ faq.category }}</span>
+                            <span class="faq-q-text">{{ faq.question }}</span>
+                        </div>
+                        <span class="faq-toggle-icon" aria-hidden="true"></span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-inner">
+                            {{ faq.answer|linebreaksbr }}
                         </div>
                     </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}
+            </div>
             {% else %}
-                <div class="faq-empty-card">
-                    <div class="faq-empty-icon">🔍</div>
-                    <h3>No Matching Questions Found</h3>
-                    <p>
-                        {% if query %}
-                            We couldn't find any FAQs matching "<strong>{{ query }}</strong>".
-                        {% else %}
-                            No FAQs have been added in this category yet.
-                        {% endif %}
-                    </p>
-                    <div class="faq-empty-actions">
-                        <a href="{% url 'faqs' %}" class="about-btn-primary">View All FAQs</a>
-                        <a href="{% url 'contact' %}" class="about-btn-outline">Contact Support</a>
-                    </div>
+            <div class="faq-empty-card">
+                <div class="faq-empty-icon">🔍</div>
+                <h3>No Matching Questions Found</h3>
+                <p>
+                    {% if query %}
+                    We couldn't find any FAQs matching "<strong>{{ query }}</strong>".
+                    {% else %}
+                    No FAQs have been added in this category yet.
+                    {% endif %}
+                </p>
+                <div class="faq-empty-actions">
+                    <a href="{% url 'faqs' %}" class="about-btn-primary">View All FAQs</a>
+                    <a href="{% url 'contact' %}" class="about-btn-outline">Contact Support</a>
                 </div>
+            </div>
             {% endif %}
 
         </div>
     </section>
 
-    <!-- Still Have Questions CTA -->
+
     <section class="faq-cta">
         <div class="about-container faq-cta-inner">
             <h2>Still Have Questions?</h2>
@@ -105,51 +98,51 @@
 </div>
 
 <script>
-(function () {
-    // Accordion toggle
-    const items = document.querySelectorAll('.faq-item');
-    items.forEach((item) => {
-        const btn = item.querySelector('.faq-question');
-        if (!btn) return;
-        btn.addEventListener('click', () => {
-            const willOpen = !item.classList.contains('is-open');
-            items.forEach((other) => {
-                other.classList.remove('is-open');
-                const ob = other.querySelector('.faq-question');
-                if (ob) ob.setAttribute('aria-expanded', 'false');
-            });
-            if (willOpen) {
-                item.classList.add('is-open');
-                btn.setAttribute('aria-expanded', 'true');
-            }
-        });
-    });
+    (function () {
 
-    // Clear search controls
-    const input = document.getElementById('faqSearchInput');
-    const inlineClear = document.getElementById('faqInlineClear');
-    const resetBtn = document.getElementById('faqResetBtn');
-    if (input && inlineClear) {
-        const toggleClear = () => inlineClear.classList.toggle('visible', input.value.length > 0);
-        input.addEventListener('input', toggleClear);
-        inlineClear.addEventListener('click', () => {
-            input.value = '';
-            toggleClear();
-            input.focus();
-        });
-        if (resetBtn) {
-            resetBtn.addEventListener('click', (e) => {
-                const hasFilter = {{ query|yesno:"true,false" }} || {{ active_category|yesno:"true,false" }};
-                if (!hasFilter) {
-                    e.preventDefault();
-                    input.value = '';
-                    toggleClear();
-                    input.focus();
+        const items = document.querySelectorAll('.faq-item');
+        items.forEach((item) => {
+            const btn = item.querySelector('.faq-question');
+            if (!btn) return;
+            btn.addEventListener('click', () => {
+                const willOpen = !item.classList.contains('is-open');
+                items.forEach((other) => {
+                    other.classList.remove('is-open');
+                    const ob = other.querySelector('.faq-question');
+                    if (ob) ob.setAttribute('aria-expanded', 'false');
+                });
+                if (willOpen) {
+                    item.classList.add('is-open');
+                    btn.setAttribute('aria-expanded', 'true');
                 }
             });
+        });
+
+
+        const input = document.getElementById('faqSearchInput');
+        const inlineClear = document.getElementById('faqInlineClear');
+        const resetBtn = document.getElementById('faqResetBtn');
+        if (input && inlineClear) {
+            const toggleClear = () => inlineClear.classList.toggle('visible', input.value.length > 0);
+            input.addEventListener('input', toggleClear);
+            inlineClear.addEventListener('click', () => {
+                input.value = '';
+                toggleClear();
+                input.focus();
+            });
+            if (resetBtn) {
+                resetBtn.addEventListener('click', (e) => {
+                    const hasFilter = resetBtn.dataset.hasFilter === 'true';
+                    if (!hasFilter) {
+                        e.preventDefault();
+                        input.value = '';
+                        toggleClear();
+                        input.focus();
+                    }
+                });
+            }
         }
-    }
-})();
+    })();
 </script>
 
 {% endblock %}

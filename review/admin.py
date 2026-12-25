@@ -1,7 +1,4 @@
-"""Django admin configuration for customer reviews, photos, and likes."""
-
 from django.contrib import admin
-
 from .models import Review, ReviewImage, ReviewLike
 
 

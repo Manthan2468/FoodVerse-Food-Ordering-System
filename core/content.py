@@ -1,18 +1,9 @@
-"""Structured static content for FoodVerse pages and shared layout components.
-
-Keeping page copy, legal sections, contact metadata, and navigation links in
-Python lets templates stay concise and loop-driven while ensuring links and
-business constants (delivery thresholds, contact details) live in one place.
-"""
-
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
 
 @dataclass(frozen=True)
 class LegalSection:
-    """Single numbered clause on Terms & Conditions or Privacy Policy pages."""
-
     number: str
     title: str
     paragraphs: Tuple[str, ...] = ()
@@ -22,8 +13,6 @@ class LegalSection:
 
 @dataclass(frozen=True)
 class ContactItem:
-    """Single contact detail card displayed on Contact Us and footer."""
-
     icon: str
     label: str
     value: str
@@ -34,24 +23,18 @@ class ContactItem:
 
 @dataclass(frozen=True)
 class FooterLink:
-    """Navigation link inside a footer column."""
-
     label: str
     url: str
 
 
 @dataclass(frozen=True)
 class FooterColumn:
-    """Titled group of links displayed in the site footer."""
-
     heading: str
     links: Tuple[FooterLink, ...]
 
 
 @dataclass(frozen=True)
 class FeatureItem:
-    """Service highlight card for the About Us page."""
-
     icon: str
     title: str
     description: str
@@ -59,8 +42,6 @@ class FeatureItem:
 
 @dataclass(frozen=True)
 class TeamMember:
-    """Team profile card displayed on the About Us page."""
-
     name: str
     role: str
     image_path: str
@@ -69,16 +50,12 @@ class TeamMember:
 
 @dataclass(frozen=True)
 class StatItem:
-    """Key platform metric displayed on the About Us page."""
-
     value: str
     label: str
 
 
 @dataclass(frozen=True)
 class LegalPageMeta:
-    """Hero and call-to-action metadata for legal documentation pages."""
-
     badge: str
     title_prefix: str
     title_accent: str

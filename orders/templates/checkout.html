@@ -6,7 +6,6 @@
 <section class="fv-co-page">
   <div class="fv-co-container">
 
-    <!-- Header -->
     <div class="fv-cart-header">
       <span class="fv-cart-badge">✅ Final Step</span>
       <h1>Checkout</h1>
@@ -16,46 +15,43 @@
     <form action="{% url 'place_order' %}" method="POST" class="fv-co-grid">
       {% csrf_token %}
 
-      <!-- LEFT COLUMN -->
       <div class="fv-co-left">
 
-        <!-- Delivery Address Card -->
         <div class="fv-co-card">
           <div class="fv-co-card-head">
             <h3>📍 Delivery Address</h3>
             {% if address %}
-              <a href="{% url 'change_address' %}" class="fv-co-link">Change</a>
+            <a href="{% url 'change_address' %}" class="fv-co-link">Change</a>
             {% endif %}
           </div>
 
           {% if address %}
-            <div class="fv-addr-box">
-              <div class="fv-addr-top">
-                <h4>{{ address.full_name }}</h4>
-                <span class="fv-addr-tag">Default</span>
-              </div>
-              <p class="fv-addr-line">
-                {{ address.address }}, {{ address.city }}, {{ address.state }} - {{ address.pincode }}
-              </p>
-              <p class="fv-addr-phone">📞 +91 {{ address.phone }}</p>
+          <div class="fv-addr-box">
+            <div class="fv-addr-top">
+              <h4>{{ address.full_name }}</h4>
+              <span class="fv-addr-tag">Default</span>
             </div>
+            <p class="fv-addr-line">
+              {{ address.address }}, {{ address.city }}, {{ address.state }} - {{ address.pincode }}
+            </p>
+            <p class="fv-addr-phone">📞 +91 {{ address.phone }}</p>
+          </div>
           {% else %}
-            <div class="fv-addr-empty">
-              <span class="fv-addr-empty-icon">🏠</span>
-              <h4>No Default Address Found</h4>
-              <p>Please add a delivery address so we know where to bring your order.</p>
-            </div>
+          <div class="fv-addr-empty">
+            <span class="fv-addr-empty-icon">🏠</span>
+            <h4>No Default Address Found</h4>
+            <p>Please add a delivery address so we know where to bring your order.</p>
+          </div>
           {% endif %}
 
           <div class="fv-addr-actions">
             {% if address %}
-              <a href="{% url 'change_address' %}" class="fv-co-btn-outline">Change Address</a>
+            <a href="{% url 'change_address' %}" class="fv-co-btn-outline">Change Address</a>
             {% endif %}
             <a href="{% url 'add_new_address' %}" class="fv-co-btn-dark">+ Add New Address</a>
           </div>
         </div>
 
-        <!-- Payment Method Card -->
         <div class="fv-co-card">
           <div class="fv-co-card-head">
             <h3>💳 Payment Method</h3>
@@ -84,19 +80,18 @@
           </div>
 
           {% if address %}
-            <button type="submit" class="fv-co-submit-btn">
-              Place Order • ₹{{ grand_total|floatformat:2 }} →
-            </button>
+          <button type="submit" class="fv-co-submit-btn">
+            Place Order • ₹{{ grand_total|floatformat:2 }} →
+          </button>
           {% else %}
-            <a href="{% url 'add_new_address' %}" class="fv-co-submit-btn fv-co-disabled-link">
-              Add Delivery Address To Continue
-            </a>
+          <a href="{% url 'add_new_address' %}" class="fv-co-submit-btn fv-co-disabled-link">
+            Add Delivery Address To Continue
+          </a>
           {% endif %}
         </div>
 
       </div>
 
-      <!-- RIGHT COLUMN: Order Summary -->
       <aside class="fv-summary-card">
         <h3>Your Order</h3>
 

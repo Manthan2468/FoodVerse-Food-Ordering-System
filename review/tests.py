@@ -1,14 +1,10 @@
-"""Tests for customer review eligibility, forms, CRUD views, and ownership."""
-
 import shutil
 import tempfile
 from decimal import Decimal
-
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from orders.models import DeliveryAddress, Order
 from products.models import Category, Restaurant
 from review.forms import ReviewForm
@@ -30,7 +26,6 @@ _TEST_MEDIA_DIR = tempfile.mkdtemp(prefix="fv_review_test_")
 
 @override_settings(MEDIA_ROOT=_TEST_MEDIA_DIR)
 class ReviewWorkflowTests(TestCase):
-    """Test review form validation, eligibility checks, and CRUD permissions."""
 
     @classmethod
     def tearDownClass(cls):
@@ -126,7 +121,6 @@ class ReviewWorkflowTests(TestCase):
         self.assertEqual(review.rating, 4)
         self.assertTrue(review.is_edited)
 
-        # Ownership protection
         self.client.force_login(self.other_user)
         self.assertEqual(self.client.get(edit_url).status_code, 404)
         self.assertEqual(
@@ -134,7 +128,6 @@ class ReviewWorkflowTests(TestCase):
             404,
         )
 
-        # Owner can delete
         self.client.force_login(self.user)
         del_resp = self.client.get(reverse("delete_review", kwargs={"id": review.id}))
         self.assertRedirects(del_resp, reverse("review_list"))

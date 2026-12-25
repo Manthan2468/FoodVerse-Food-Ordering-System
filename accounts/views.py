@@ -1,5 +1,3 @@
-"""Authentication views: deferred email signup, verification, and sign-in."""
-
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as log
@@ -9,9 +7,7 @@ from django.core import signing
 from django.db import IntegrityError
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
-
 from core.content import AUTH_PERKS
-
 from .forms import LoginForm, RegisterForm, ResendVerificationForm
 from .services import (
     build_pending_registration_payload,
@@ -27,7 +23,6 @@ from .services import (
 
 @never_cache
 def register(request):
-    """Validate signup details and send a verification link before saving to DB."""
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if not form.is_valid():
@@ -87,7 +82,6 @@ def register(request):
 
 
 def verification_sent(request):
-    """Display instructions after a verification link is dispatched."""
     email = request.session.get("pending_verification_email", "")
     email_sent = request.session.get("verification_email_sent", True)
     using_console = settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend"
@@ -105,14 +99,10 @@ def verification_sent(request):
 
 
 def verify_email_registration(request, token):
-    """Verify a signed registration link and create ``User`` + ``Profile`` now."""
     try:
         data = load_registration_payload(token)
     except signing.SignatureExpired:
-        messages.error(
-            request,
-            "This verification link has expired. Please request a new link below or register again.",
-        )
+        messages.error(request, "This verification link has expired. Please request a new link below or register again.",)
         return redirect("resend_verification")
     except signing.BadSignature:
         messages.error(request, "Invalid verification link. Please register again.")
@@ -158,22 +148,15 @@ def verify_email_registration(request, token):
             password_hash=password_hash,
         )
     except IntegrityError:
-        messages.error(
-            request,
-            "Could not complete registration because your email, username, or phone is already in use.",
-        )
+        messages.error(request,"Could not complete registration because your email, username, or phone is already in use.",)
         return redirect("register")
 
     clear_pending_registration_session(request.session)
-    messages.success(
-        request,
-        f"Email verified and account created! Welcome to FoodVerse, {user.username}. You can now sign in.",
-    )
+    messages.success(request,f"Email verified and account created! Welcome to FoodVerse, {user.username}. You can now sign in.",)
     return redirect("login")
 
 
 def verify_email(request, uidb64, token):
-    """Legacy verification handler for inactive ``User`` records already in DB."""
     user = decode_legacy_user(uidb64)
     if user is None:
         messages.error(request, "Invalid verification link. Please request a new one below.")
@@ -187,23 +170,16 @@ def verify_email(request, uidb64, token):
         user.is_active = True
         user.save(update_fields=["is_active"])
         request.session.pop("pending_verification_email", None)
-        messages.success(
-            request,
-            f"Email verified! Welcome to FoodVerse, {user.username}. You can now sign in.",
-        )
+        messages.success(request,f"Email verified! Welcome to FoodVerse, {user.username}. You can now sign in.",)
         return redirect("login")
 
     request.session["pending_verification_email"] = user.email
-    messages.error(
-        request,
-        "This verification link has expired or is invalid. Please request a new link below.",
-    )
+    messages.error(request,"This verification link has expired or is invalid. Please request a new link below.",)
     return redirect("resend_verification")
 
 
 @never_cache
 def resend_verification(request):
-    """Re-send a verification email for pending session signups or legacy users."""
     if request.method == "POST":
         form = ResendVerificationForm(request.POST)
         raw_email = request.POST.get("email", "").strip().lower()
@@ -229,18 +205,12 @@ def resend_verification(request):
             if sent:
                 messages.success(request, f"A new verification link has been sent to {email}.")
                 return redirect("verification_sent")
-            messages.error(
-                request,
-                "Could not send verification email right now. Please check your Gmail App Password in .env and try again.",
-            )
+            messages.error(request,"Could not send verification email right now. Please check your Gmail App Password in .env and try again.",)
             return render(request, "resend_verification.html", ctx)
 
         user = User.objects.filter(email__iexact=email).first()
         if user is None:
-            messages.error(
-                request,
-                "No pending registration or account found for that email. Please register first.",
-            )
+            messages.error(request,"No pending registration or account found for that email. Please register first.",)
             return render(request, "resend_verification.html", ctx)
 
         if user.is_active:
@@ -254,10 +224,7 @@ def resend_verification(request):
             messages.success(request, f"A new verification link has been sent to {user.email}.")
             return redirect("verification_sent")
 
-        messages.error(
-            request,
-            "Could not send verification email right now. Please check your Gmail App Password in .env and try again.",
-        )
+        messages.error(request,"Could not send verification email right now. Please check your Gmail App Password in .env and try again.",)
         return render(request, "resend_verification.html", ctx)
 
     prefill = request.GET.get("email", "").strip() or request.session.get(
@@ -278,7 +245,6 @@ def resend_verification(request):
 
 @never_cache
 def login(request):
-    """Authenticate an active FoodVerse user via email and password."""
     if request.method == "POST":
         form = LoginForm(request.POST)
         email_value = request.POST.get("email", "").strip()

@@ -1,9 +1,5 @@
-"""Django admin configuration for carts, delivery addresses, and orders."""
-
 from django.contrib import admin
-
 from .models import Cart, CartItem, DeliveryAddress, Order, OrderItem
-
 
 class CartItemInline(admin.TabularInline):
     model = CartItem

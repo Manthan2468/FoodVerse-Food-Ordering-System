@@ -5,13 +5,15 @@
 <link rel="stylesheet" href="{% static 'css/home_main_css.css' %}?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap"
+  rel="stylesheet">
 
-<!-- ═══ HERO ═══ -->
+
 <section class="home-hero">
   <div class="home-hero-inner">
 
-    <!-- LEFT -->
+
     <div class="home-hero-content">
       <div class="home-badge">
         <div class="home-badge-dot">🔥</div>
@@ -24,24 +26,27 @@
       </h1>
 
       <p class="home-hero-desc">
-        From local favourites to hidden gems - browse hundreds of restaurants and get your favourite meals delivered fast.
+        From local favourites to hidden gems - browse hundreds of restaurants and get your favourite meals delivered
+        fast.
       </p>
 
       <div class="home-tags-row">
         {% for cat in hero_categories %}
-          <a href="{% url 'product_list' cat.id %}" class="home-tag{% if forloop.first %} home-tag-active{% endif %}">
-            {{ cat.emoji }} {{ cat.name }}
-          </a>
+        <a href="{% url 'product_list' cat.id %}" class="home-tag{% if forloop.first %} home-tag-active{% endif %}">
+          {{ cat.emoji }} {{ cat.name }}
+        </a>
         {% empty %}
-          <a href="{% url 'menu' %}" class="home-tag home-tag-active">🍽️ All Items</a>
+        <a href="{% url 'menu' %}" class="home-tag home-tag-active">🍽️ All Items</a>
         {% endfor %}
       </div>
 
       <form method="GET" action="{% url 'menu' %}" class="home-search-box">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          <circle cx="11" cy="11" r="8" />
+          <path d="M21 21l-4.35-4.35" />
         </svg>
-        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search for dishes, categories, restaurants..." />
+        <input type="text" name="q" value="{{ request.GET.q|default:'' }}"
+          placeholder="Search for dishes, categories, restaurants..." />
         <button type="submit" class="home-search-btn">Find Food</button>
       </form>
 
@@ -63,16 +68,16 @@
       </div>
     </div>
 
-    <!-- RIGHT -->
+
     <div class="home-hero-visual">
       <div class="home-dish-circle">
         {% for cat in hero_categories|slice:":4" %}
-          <div class="home-float-food" title="{{ cat.name }}">{{ cat.emoji }}</div>
+        <div class="home-float-food" title="{{ cat.name }}">{{ cat.emoji }}</div>
         {% endfor %}
         <div class="home-main-dish">{% if hero_categories %}{{ hero_categories.0.emoji }}{% else %}🍽️{% endif %}</div>
       </div>
 
-      <!-- Delivery card -->
+
       <div class="home-info-card home-card-delivery">
         <div class="home-card-icon">🛵</div>
         <div>
@@ -81,7 +86,7 @@
         </div>
       </div>
 
-      <!-- Rating card -->
+
       <div class="home-info-card home-card-rating">
         <div class="home-rating-num">4.9</div>
         <div class="home-stars">★★★★★</div>
@@ -93,26 +98,26 @@
 </section>
 
 
-<!-- CATEGORIES -->
+
 <section class="home-categories-section">
   <h2 class="home-section-title">Popular Categories</h2>
 
   <div class="home-category-grid">
     {% for category in categories %}
-      <a class="home-category-card text-decoration-none" href="/product_list/{{ category.id }}">
-        <img src="{{ category.image.url }}" alt="{{ category.name }}">
-        <span class="home-category-name">{{ category.name }}</span>
-      </a>
+    <a class="home-category-card text-decoration-none" href="/product_list/{{ category.id }}">
+      <img src="{{ category.image.url }}" alt="{{ category.name }}">
+      <span class="home-category-name">{{ category.name }}</span>
+    </a>
     {% endfor %}
   </div>
 
-    <div class="home-btn-wrap">
-      <a href="/category/" class="home-primary-btn">View All Categories →</a>
-    </div>
+  <div class="home-btn-wrap">
+    <a href="/category/" class="home-primary-btn">View All Categories →</a>
+  </div>
 </section>
 
 
-<!-- POPULAR DISHES -->
+
 <section class="home-dishes-section">
   <div class="home-container">
     <div class="home-section-head">
@@ -146,7 +151,7 @@
 </section>
 
 
-<!-- TOP RESTAURANTS -->
+
 <section class="home-restaurant-section">
   <div class="home-container">
     <div class="home-section-head">
@@ -179,7 +184,6 @@
 </section>
 
 
-<!-- WHY CHOOSE US -->
 <section class="home-feature-section">
   <div class="home-container">
     <div class="home-section-head">
@@ -213,7 +217,7 @@
 </section>
 
 
-<!-- STATS -->
+
 <section class="home-stats-section">
   <div class="home-stats-grid">
     <div class="home-stats-card">
@@ -236,7 +240,7 @@
 </section>
 
 
-<!-- TESTIMONIALS -->
+
 <section class="home-testimonial-section">
   <div class="home-container">
     <div class="home-section-head">
@@ -262,13 +266,12 @@
             <h4>{{ rev.user.get_full_name|default:rev.user.username }}</h4>
             <div class="home-review-stars" aria-label="{{ rev.rating }} out of 5 stars">
               {% for i in "12345" %}
-                {% if forloop.counter <= rev.rating %}
-                  <span class="home-star-filled">★</span>
+              {% if forloop.counter <= rev.rating %} <span class="home-star-filled">★</span>
                 {% else %}
-                  <span class="home-star-empty">★</span>
+                <span class="home-star-empty">★</span>
                 {% endif %}
-              {% endfor %}
-              <small>({{ rev.rating }}/5)</small>
+                {% endfor %}
+                <small>({{ rev.rating }}/5)</small>
             </div>
           </div>
         </div>

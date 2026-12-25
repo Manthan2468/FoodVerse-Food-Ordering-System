@@ -1,15 +1,11 @@
-"""Views for cart management, checkout, Razorpay payments, orders, and addresses."""
-
 import json
 import logging
 from decimal import Decimal
-
 from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
-
 from .forms import DeliveryAddressForm
 from .models import Cart, CartItem, DeliveryAddress, Order
 from .services import (
@@ -30,20 +26,17 @@ logger = logging.getLogger(__name__)
 
 
 def user_check(request):
-    """Redirect unauthenticated visitors to the login page."""
     if not request.user.is_authenticated:
         return redirect("login")
     return None
 
 
 def cart_summery(request):
-    """Backwards-compatible wrapper around ``services.build_cart_summary``."""
     return build_cart_summary(request.user)
 
 
 @never_cache
 def cart_page(request):
-    """Render the shopping cart summary page."""
     if not request.user.is_authenticated:
         return redirect("login")
     context = build_cart_summary(request.user)
@@ -52,7 +45,6 @@ def cart_page(request):
 
 
 def increase_quantity(request, id):
-    """Increment the quantity of a cart item owned by the current user."""
     if request.user.is_authenticated:
         cart_item = get_object_or_404(CartItem, id=id, cart__user=request.user)
         cart_item.quantity += 1
@@ -61,7 +53,6 @@ def increase_quantity(request, id):
 
 
 def decrease_quantity(request, id):
-    """Decrement a cart item's quantity, removing it once it reaches zero."""
     if request.user.is_authenticated:
         cart_item = get_object_or_404(CartItem, id=id, cart__user=request.user)
         if cart_item.quantity > 1:
@@ -73,7 +64,6 @@ def decrease_quantity(request, id):
 
 
 def remove_item(request, id):
-    """Remove a single line item from the current user's cart."""
     if request.user.is_authenticated:
         cart_item = get_object_or_404(CartItem, id=id, cart__user=request.user)
         cart_item.delete()
@@ -82,7 +72,6 @@ def remove_item(request, id):
 
 @never_cache
 def checkout(request):
-    """Render checkout summary with the user's default delivery address."""
     if not request.user.is_authenticated:
         return redirect("login")
     context = build_cart_summary(request.user)
@@ -99,7 +88,6 @@ def checkout(request):
 
 @never_cache
 def place_order(request):
-    """Create a COD order immediately or initiate a Razorpay online payment."""
     if not request.user.is_authenticated:
         return redirect("login")
     if request.method != "POST":
@@ -116,10 +104,7 @@ def place_order(request):
 
     address = DeliveryAddress.objects.filter(user=user, is_default=True).first()
     if not address:
-        messages.warning(
-            request,
-            "Please select or add a delivery address before placing your order.",
-        )
+        messages.warning(request,"Please select or add a delivery address before placing your order.",)
         return redirect("change_address")
 
     cart_data = build_cart_summary(user)
@@ -139,10 +124,7 @@ def place_order(request):
             is_paid=False,
         )
         clear_user_cart_and_payment_session(request)
-        messages.success(
-            request,
-            f"Order #{order.id} placed successfully with Cash On Delivery!",
-        )
+        messages.success(request,f"Order #{order.id} placed successfully with Cash On Delivery!",)
         return redirect("order_success", id=order.id)
 
     amount_paise = int((grand_total * 100).quantize(Decimal("1")))
@@ -204,7 +186,6 @@ def place_order(request):
 
 
 def verify_payment(request):
-    """Verify Razorpay payment signature and persist the online order atomically."""
     if not request.user.is_authenticated:
         return JsonResponse({"status": "failed", "error": "Authentication required"}, status=401)
     if request.method != "POST":
@@ -283,7 +264,6 @@ def verify_payment(request):
 
 
 def order_success(request, id):
-    """Display confirmation for a newly placed order owned by the current user."""
     if not request.user.is_authenticated:
         return redirect("login")
     order = get_object_or_404(Order, id=id, user=request.user)
@@ -299,7 +279,6 @@ def order_success(request, id):
 
 
 def my_orders(request):
-    """List the current user's orders with active orders sorted before cancelled."""
     if not request.user.is_authenticated:
         return redirect("login")
     return render(
@@ -313,7 +292,6 @@ def my_orders(request):
 
 
 def change_address(request):
-    """List saved delivery addresses ordered with the default address first."""
     if not request.user.is_authenticated:
         return redirect("login")
     addresses = DeliveryAddress.objects.filter(user=request.user).order_by("-is_default")
@@ -328,7 +306,6 @@ def change_address(request):
 
 
 def add_new_address(request):
-    """Create a new delivery address using ``DeliveryAddressForm``."""
     if not request.user.is_authenticated:
         return redirect("login")
     has_existing = DeliveryAddress.objects.filter(user=request.user).exists()
@@ -368,7 +345,6 @@ def add_new_address(request):
 
 
 def make_default_address(request, id):
-    """Promote one of the user's saved delivery addresses to default."""
     if not request.user.is_authenticated:
         return redirect("login")
     address = get_object_or_404(DeliveryAddress, id=id, user=request.user)
@@ -378,7 +354,6 @@ def make_default_address(request, id):
 
 
 def update_address(request, id):
-    """Edit an existing delivery address owned by the current user."""
     if not request.user.is_authenticated:
         return redirect("login")
     address = get_object_or_404(DeliveryAddress, id=id, user=request.user)
@@ -412,7 +387,6 @@ def update_address(request, id):
 
 
 def order_tracking(request, id):
-    """Display live delivery progress for an order owned by the current user."""
     if not request.user.is_authenticated:
         return redirect("login")
     order = get_object_or_404(
@@ -433,7 +407,6 @@ def order_tracking(request, id):
 
 
 def cancel_order(request, id):
-    """Cancel an unpaid Pending or Preparing order belonging to the current user."""
     if not request.user.is_authenticated:
         return redirect("login")
     order = get_object_or_404(Order, id=id, user=request.user)

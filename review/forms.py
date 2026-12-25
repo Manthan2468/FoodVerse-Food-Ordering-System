@@ -1,13 +1,8 @@
-"""Forms for submitting and editing customer reviews."""
-
 from django import forms
-
 from review.models import Review
 
 
 class ReviewForm(forms.ModelForm):
-    """Validate star rating (1–5) and review message content."""
-
     class Meta:
         model = Review
         fields = ("rating", "review_message")

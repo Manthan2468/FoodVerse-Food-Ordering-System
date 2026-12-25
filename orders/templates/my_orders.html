@@ -18,7 +18,8 @@
 
             {% for order in orders %}
 
-            <article class="mo-card{% if order.is_cancelled or order.order_status == 'Cancelled' %} mo-card-cancelled{% endif %}">
+            <article
+                class="mo-card{% if order.is_cancelled or order.order_status == 'Cancelled' %} mo-card-cancelled{% endif %}">
 
                 <div class="mo-top">
                     <div>
@@ -55,37 +56,28 @@
 
                     <div class="mo-actions">
                         {% if order.is_cancelled or order.order_status == "Cancelled" %}
-                            <div class="mo-cancelled-pill">
-                                ❌ This order has been cancelled
-                            </div>
+                        <div class="mo-cancelled-pill">❌ This order has been cancelled</div>
                         {% else %}
-                            {% if order.order_status != "Delivered" %}
-                                <a href="/track_your_order/{{ order.id }}" class="mo-btn mo-btn-track">
-                                    Track Order
-                                </a>
-                            {% endif %}
+                        {% if order.order_status != "Delivered" %}
+                        <a href="/track_your_order/{{ order.id }}" class="mo-btn mo-btn-track">Track Order</a>
+                        {% endif %}
 
-                            {% if not order.is_paid %}
-                                {% if order.order_status == "Pending" or order.order_status == "Preparing" %}
-                                    <a href="/cancel_order/{{ order.id }}/"
-                                       class="mo-btn mo-btn-cancel"
-                                       onclick="return confirm('Are you sure you want to cancel Order #{{ order.id }}?');">
-                                        Cancel Order
-                                    </a>
-                                {% endif %}
-                            {% endif %}
+                        {% if not order.is_paid %}
+                        {% if order.order_status == "Pending" or order.order_status == "Preparing" %}
+                        <a href="/cancel_order/{{ order.id }}/" class="mo-btn mo-btn-cancel"
+                            onclick="return confirm('Are you sure you want to cancel Order #{{ order.id }}?');"> Cancel
+                            Order </a>
+                        {% endif %}
+                        {% endif %}
 
-                            {% if order.order_status == "Delivered" %}
-                                {% if order.review_exists %}
-                                    <a href="{% url 'edit_review' order.review_id %}" class="mo-btn mo-btn-reviewed">
-                                        View Review
-                                    </a>
-                                {% else %}
-                                    <a href="/add_review/{{ order.id }}/" class="mo-btn mo-btn-review">
-                                        Give Review
-                                    </a>
-                                {% endif %}
-                            {% endif %}
+                        {% if order.order_status == "Delivered" %}
+                        {% if order.review_exists %}
+                        <a href="{% url 'edit_review' order.review_id %}" class="mo-btn mo-btn-reviewed"> View Review
+                        </a>
+                        {% else %}
+                        <a href="/add_review/{{ order.id }}/" class="mo-btn mo-btn-review"> Give Review </a>
+                        {% endif %}
+                        {% endif %}
                         {% endif %}
                     </div>
                 </div>

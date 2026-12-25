@@ -9,7 +9,6 @@
 
     <div class="review-container">
 
-        <!-- Left Side -->
         <div class="review-left">
 
             <div class="review-image-box">
@@ -20,9 +19,7 @@
 
                 <h2>{{ order.restaurant.name }}</h2>
 
-                <p>
-                    Thank you for ordering with us ❤️
-                </p>
+                <p> Thank you for ordering with us ❤️ </p>
 
                 <div class="order-info">
                     <span>Order #{{ order.id }}</span>
@@ -33,7 +30,6 @@
 
         </div>
 
-        <!-- Right Side -->
         <div class="review-right">
 
             <div class="review-header">
@@ -44,7 +40,6 @@
             <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
-                <!-- Rating -->
                 <div class="form-group">
                     <label>Select Rating</label>
 
@@ -66,7 +61,6 @@
                     </div>
                 </div>
 
-                <!-- Review Message -->
                 <div class="form-group">
                     <label for="review_message">Write Your Review</label>
 
@@ -74,14 +68,12 @@
                         placeholder="Tell us about your food experience..." required></textarea>
                 </div>
 
-                <!-- Upload Image -->
                 <div class="form-group">
                     <label for="review_image">Upload Food Image (Optional)</label>
 
                     <input type="file" id="review_image" name="review_image" accept="image/*">
                 </div>
 
-                <!-- Actions -->
                 <div class="review-actions">
                     <button type="submit" class="submit-review-btn">
                         Submit Review

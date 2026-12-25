@@ -1,5 +1,3 @@
-"""Business logic services for carts, addresses, orders, and Razorpay payments."""
-
 import base64
 import hashlib
 import hmac
@@ -8,11 +6,9 @@ import logging
 import urllib.request
 from decimal import Decimal
 from typing import Any, Dict, List, Tuple
-
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Case, IntegerField, Value, When
-
 from core.content import DELIVERY_FREE_THRESHOLD_INR, STANDARD_DELIVERY_FEE_INR
 from orders.models import Cart, CartItem, DeliveryAddress, Order, OrderItem
 from review.models import Review
@@ -33,19 +29,16 @@ RAZORPAY_ORDERS_URL = "https://api.razorpay.com/v1/orders"
 
 
 def is_razorpay_test_mode() -> bool:
-    """Return True when running in DEBUG mode or configured with a test key."""
     return bool(settings.DEBUG or str(settings.RAZORPAY_KEY_ID).startswith("rzp_test_"))
 
 
 def calculate_delivery_fee(subtotal: Decimal) -> Decimal:
-    """Compute delivery charge: free above threshold or for an empty cart."""
     if subtotal <= 0 or subtotal > FREE_DELIVERY_THRESHOLD:
         return Decimal("0")
     return STANDARD_DELIVERY_FEE
 
 
 def calculate_cart_totals(subtotal: Decimal) -> Dict[str, Any]:
-    """Compute delivery fee, remaining threshold, tax, and grand total."""
     delivery_charges = calculate_delivery_fee(subtotal)
     remaining = (
         max(Decimal("0"), FREE_DELIVERY_THRESHOLD - subtotal)
@@ -70,7 +63,6 @@ def calculate_cart_totals(subtotal: Decimal) -> Dict[str, Any]:
 
 
 def build_cart_summary(user) -> Dict[str, Any]:
-    """Return cart items and pricing breakdown for ``user``."""
     cart, _ = Cart.objects.get_or_create(user=user)
     cart_items = CartItem.objects.filter(cart=cart).select_related(
         "product__restaurant",
@@ -89,7 +81,6 @@ def build_cart_summary(user) -> Dict[str, Any]:
 
 
 def build_items_snapshot(cart_items: List[CartItem]) -> List[Dict[str, Any]]:
-    """Serialize cart line items for payment preview and session tracking."""
     return [
         {
             "product_id": item.product.id,
@@ -103,7 +94,6 @@ def build_items_snapshot(cart_items: List[CartItem]) -> List[Dict[str, Any]]:
 
 
 def clear_user_cart_and_payment_session(request) -> None:
-    """Remove all cart items for the current user and clear payment session state."""
     CartItem.objects.filter(cart__user=request.user).delete()
     request.session.pop("order_id", None)
     request.session.pop("razorpay_order_id", None)
@@ -111,7 +101,6 @@ def clear_user_cart_and_payment_session(request) -> None:
 
 
 def create_razorpay_order(amount_paise: int, receipt: str) -> Dict[str, Any]:
-    """Create a Razorpay order via SDK if available, else via REST API."""
     payload = {
         "amount": int(amount_paise),
         "currency": "INR",
@@ -143,7 +132,6 @@ def verify_razorpay_signature(
     razorpay_payment_id: str,
     razorpay_signature: str,
 ) -> bool:
-    """Verify Razorpay payment signature using SDK or HMAC-SHA256 fallback."""
     if not all([razorpay_order_id, razorpay_payment_id, razorpay_signature]):
         return False
     if razorpay is not None:
@@ -172,7 +160,6 @@ def create_order_from_cart(
     payment_method: str,
     is_paid: bool,
 ) -> Order:
-    """Atomically create an ``Order`` and its ``OrderItem`` records from cart items."""
     with transaction.atomic():
         order = Order.objects.create(
             user=user,
@@ -198,7 +185,6 @@ def create_order_from_cart(
 
 
 def get_orders_with_review_flags(user) -> List[Order]:
-    """Return user orders sorted with active orders first and review flags attached."""
     orders = list(
         Order.objects.filter(user=user)
         .select_related("restaurant")
@@ -222,7 +208,6 @@ def get_orders_with_review_flags(user) -> List[Order]:
 
 
 def can_cancel_order(order: Order) -> Tuple[bool, str]:
-    """Return ``(allowed, reason_if_blocked)`` for cancelling an order."""
     if order.is_paid:
         return False, "This order has already been paid and cannot be cancelled."
     if order.order_status not in CANCELLABLE_STATUSES:
@@ -231,7 +216,6 @@ def can_cancel_order(order: Order) -> Tuple[bool, str]:
 
 
 def set_default_address(user, address: DeliveryAddress) -> None:
-    """Mark ``address`` as the single default delivery address for ``user``."""
     with transaction.atomic():
         DeliveryAddress.objects.filter(user=user).update(is_default=False)
         address.is_default = True

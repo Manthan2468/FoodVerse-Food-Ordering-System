@@ -9,7 +9,6 @@
 
     <div class="edit-review-container">
 
-        <!-- Left Side -->
         <div class="edit-review-left">
 
             <div class="food-image-box">
@@ -23,7 +22,6 @@
 
         </div>
 
-        <!-- Right Side -->
         <div class="edit-review-right">
 
             <div class="review-header">
@@ -34,46 +32,30 @@
             <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
-                <!-- Rating -->
                 <div class="form-group">
                     <label>Update Rating</label>
 
                     <div class="rating-stars">
                         {% for i in "54321" %}
-                        <input type="radio"
-                               id="star{{ i }}"
-                               name="rating"
-                               value="{{ i }}"
-                               {% if review.rating|stringformat:"s" == i %}checked{% endif %}
-                               required>
+                        <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {% if review.rating|stringformat:"s" == i %}checked{% endif %} required>
                         <label for="star{{ i }}" title="{{ i }} Stars">★</label>
                         {% endfor %}
                     </div>
                 </div>
 
-                <!-- Review Message -->
                 <div class="form-group">
                     <label for="review_message">Update Review</label>
 
-                    <textarea id="review_message"
-                              name="review_message"
-                              rows="5"
-                              placeholder="Write your updated review here..."
-                              required>{{ review.review_message }}</textarea>
+                    <textarea id="review_message" name="review_message" rows="5"
+                        placeholder="Write your updated review here..." required>{{ review.review_message }}</textarea>
                 </div>
 
-                <!-- Upload New Images -->
                 <div class="form-group">
                     <label for="review_images">Add More Review Images (Optional)</label>
 
-                    <input type="file"
-                           id="review_images"
-                           name="review_images"
-                           accept="image/*"
-                           multiple>
+                    <input type="file" id="review_images" name="review_images" accept="image/*" multiple>
                 </div>
 
-                <!-- Existing Images -->
                 {% if review.review_images.all %}
                 <div class="existing-images">
                     {% for image in review.review_images.all %}
@@ -84,15 +66,13 @@
                 </div>
                 {% endif %}
 
-                <!-- Buttons -->
                 <div class="button-group">
                     <button type="submit" class="update-btn">
                         Update Review
                     </button>
 
-                    <a href="{% url 'delete_review' review.id %}"
-                       class="delete-btn"
-                       onclick="return confirm('Are you sure you want to delete this review?');">
+                    <a href="{% url 'delete_review' review.id %}" class="delete-btn"
+                        onclick="return confirm('Are you sure you want to delete this review?');">
                         Delete Review
                     </a>
                 </div>

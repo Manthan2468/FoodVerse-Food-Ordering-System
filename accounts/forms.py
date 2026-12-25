@@ -1,16 +1,10 @@
-"""Django forms for user registration, sign-in, and verification resend."""
-
 import re
-
 from django import forms
 from django.contrib.auth.models import User
-
 from accounts.models import Profile
 
 
 class RegisterForm(forms.Form):
-    """Validate new FoodVerse customer registrations before email verification."""
-
     email = forms.EmailField(
         label="Email Address",
         widget=forms.EmailInput(
@@ -130,11 +124,9 @@ class RegisterForm(forms.Form):
         return cleaned
 
     def field_errors_dict(self) -> dict[str, str]:
-        """Return the first validation message per field keyed by field name."""
         return {name: errs[0] for name, errs in self.errors.items() if errs}
 
     def raw_form_data(self) -> dict[str, str]:
-        """Return submitted non-sensitive field values for re-rendering."""
         return {
             "email": self.data.get("email", "").strip().lower(),
             "phone_number": re.sub(r"[\s\-]+", "", self.data.get("phone_number", "").strip()),
@@ -143,8 +135,6 @@ class RegisterForm(forms.Form):
 
 
 class LoginForm(forms.Form):
-    """Validate email/password sign-in credentials."""
-
     email = forms.EmailField(
         label="Email Address",
         widget=forms.EmailInput(
@@ -173,8 +163,6 @@ class LoginForm(forms.Form):
 
 
 class ResendVerificationForm(forms.Form):
-    """Validate email address submitted to resend a verification link."""
-
     email = forms.EmailField(
         label="Registered Email Address",
         widget=forms.EmailInput(

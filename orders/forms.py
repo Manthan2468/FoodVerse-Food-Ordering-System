@@ -1,13 +1,8 @@
-"""Forms for creating and updating customer delivery addresses."""
-
 from django import forms
-
 from orders.models import DeliveryAddress
 
 
 class DeliveryAddressForm(forms.ModelForm):
-    """Validate and save ``DeliveryAddress`` records for checkout."""
-
     class Meta:
         model = DeliveryAddress
         fields = ("full_name", "phone", "address", "city", "state", "pincode")

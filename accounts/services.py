@@ -1,8 +1,5 @@
-"""Email dispatch and signed-token helpers for account verification."""
-
 import logging
 from typing import Any, Dict, Optional
-
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
@@ -14,7 +11,6 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-
 from accounts.models import Profile
 
 
@@ -29,7 +25,6 @@ def build_pending_registration_payload(
     username: str,
     raw_password: str,
 ) -> Dict[str, str]:
-    """Return a session/token-safe registration payload with hashed password."""
     return {
         "email": email.strip().lower(),
         "phone_number": phone_number.strip(),
@@ -39,12 +34,10 @@ def build_pending_registration_payload(
 
 
 def sign_registration_payload(pending_data: Dict[str, str]) -> str:
-    """Create a compressed, tamper-evident token for deferred registration."""
     return signing.dumps(pending_data, salt=REGISTRATION_TOKEN_SALT, compress=True)
 
 
 def load_registration_payload(token: str) -> Dict[str, Any]:
-    """Decode and validate the age of a signed deferred registration token."""
     return signing.loads(
         token,
         salt=REGISTRATION_TOKEN_SALT,
@@ -53,7 +46,6 @@ def load_registration_payload(token: str) -> Dict[str, Any]:
 
 
 def dispatch_verification_email(username: str, to_email: str, verify_url: str) -> bool:
-    """Render and send the HTML + plain-text account verification email."""
     subject = "Verify your FoodVerse account"
     from_email = settings.DEFAULT_FROM_EMAIL
     plain_body = (
@@ -93,7 +85,6 @@ def dispatch_verification_email(username: str, to_email: str, verify_url: str) -
 
 
 def send_pending_registration_email(request, pending_data: Dict[str, str]) -> bool:
-    """Sign ``pending_data`` and email the verification link to the user."""
     token = sign_registration_payload(pending_data)
     verify_path = reverse("verify_email_registration", kwargs={"token": token})
     verify_url = request.build_absolute_uri(verify_path)
@@ -105,7 +96,6 @@ def send_pending_registration_email(request, pending_data: Dict[str, str]) -> bo
 
 
 def send_legacy_verification_email(request, user) -> bool:
-    """Send a verification email for an inactive ``User`` already stored in DB."""
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
     verify_path = reverse("verify_email", kwargs={"uidb64": uid, "token": token})
@@ -114,7 +104,6 @@ def send_legacy_verification_email(request, user) -> bool:
 
 
 def decode_legacy_user(uidb64: str) -> Optional[Any]:
-    """Resolve a base64-encoded user primary key, returning ``None`` if invalid."""
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
         return User.objects.get(pk=uid)
@@ -123,7 +112,6 @@ def decode_legacy_user(uidb64: str) -> Optional[Any]:
 
 
 def clear_pending_registration_session(session) -> None:
-    """Remove deferred registration keys from a Django session mapping."""
     session.pop("pending_registration", None)
     session.pop("pending_verification_email", None)
     session.pop("verification_email_sent", None)
@@ -135,11 +123,6 @@ def create_verified_account(
     phone_number: str,
     password_hash: str,
 ):
-    """Atomically create a verified ``User`` and associated ``Profile``.
-
-    ``password_hash`` must already be encoded via ``make_password()`` so it is
-    assigned directly without double-hashing.
-    """
     with transaction.atomic():
         user = User(
             username=username,
@@ -156,7 +139,6 @@ def create_verified_account(
 
 
 def check_registration_conflicts(email: str, username: str, phone_number: str) -> Optional[str]:
-    """Return a user-facing error message if any unique field is already taken."""
     if User.objects.filter(email__iexact=email).exists():
         return "An account with this email was already registered."
     if User.objects.filter(username__iexact=username).exists():
@@ -170,5 +152,4 @@ def check_registration_conflicts(email: str, username: str, phone_number: str) -
 
 
 def is_integrity_error(exc: Exception) -> bool:
-    """Return True when ``exc`` represents a database uniqueness failure."""
     return isinstance(exc, IntegrityError)

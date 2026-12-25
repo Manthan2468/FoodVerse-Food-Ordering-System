@@ -1,12 +1,8 @@
-"""Views for browsing categories, restaurants, menus, and adding items to cart."""
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-
 from orders.models import Cart, CartItem
 from products.models import Category, Product, Restaurant
-
 from .selectors import (
     filter_menu_items,
     filter_popular_dishes,
@@ -19,7 +15,6 @@ from .selectors import (
 
 @login_required(login_url="/login/")
 def product_list(request, id):
-    """Show available dishes belonging to a selected category."""
     cat = get_object_or_404(Category, id=id)
     products = get_available_products().filter(category=cat).order_by("-rating")
     suggested_products = [] if products.exists() else list(get_suggested_products())
@@ -39,7 +34,6 @@ def product_list(request, id):
 
 @login_required(login_url="/login/")
 def category(request):
-    """Display the full list of food categories."""
     return render(
         request,
         "category.html",
@@ -52,7 +46,6 @@ def category(request):
 
 @login_required(login_url="/login/")
 def popular_dishes(request):
-    """List top-rated popular dishes with optional category filtering."""
     category_param = request.GET.get("category", "")
     dishes, active_cat, active_cat_name, suggested = filter_popular_dishes(category_param)
     return render(
@@ -71,7 +64,6 @@ def popular_dishes(request):
 
 @login_required(login_url="/login/")
 def restaurant(request):
-    """List and search partner restaurants ordered by rating."""
     query = request.GET.get("q", "").strip()
     return render(
         request,
@@ -86,7 +78,6 @@ def restaurant(request):
 
 @login_required(login_url="/login/")
 def menu(request):
-    """Display the full searchable menu with category filtering."""
     result = filter_menu_items(
         query=request.GET.get("q", ""),
         category_param=request.GET.get("category", ""),
@@ -98,7 +89,6 @@ def menu(request):
 
 @login_required(login_url="/login/")
 def view_menu(request, id):
-    """Show available menu items offered by a specific restaurant."""
     restaurant_obj = get_object_or_404(Restaurant, id=id)
     menu_data = (
         Product.objects.filter(restaurant=restaurant_obj, is_available=True)
@@ -118,7 +108,6 @@ def view_menu(request, id):
 
 @login_required(login_url="/login/")
 def add_item_cart(request, id):
-    """Add an available product to the signed-in user's cart or increment qty."""
     product_data = get_object_or_404(Product, id=id)
     if not product_data.is_available:
         messages.error(request, "Sorry, this product is currently unavailable.")

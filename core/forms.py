@@ -1,13 +1,9 @@
-"""Forms for FoodVerse core pages (contact inquiries and search inputs)."""
-
 from django import forms
 from django.conf import settings
 from django.core.mail import send_mail
 
 
 class ContactForm(forms.Form):
-    """Validate and dispatch messages submitted on the Contact Us page."""
-
     name = forms.CharField(
         label="Your Name",
         max_length=120,
@@ -60,7 +56,6 @@ class ContactForm(forms.Form):
         return message
 
     def build_email_payload(self) -> tuple[str, str]:
-        """Return ``(subject, plain_text_body)`` for the inquiry email."""
         name = self.cleaned_data["name"]
         email = self.cleaned_data["email"]
         message = self.cleaned_data["message"]
@@ -74,7 +69,6 @@ class ContactForm(forms.Form):
         return subject, body
 
     def send_inquiry(self) -> None:
-        """Send the validated inquiry to the configured FoodVerse recipient."""
         subject, body = self.build_email_payload()
         send_mail(
             subject=subject,

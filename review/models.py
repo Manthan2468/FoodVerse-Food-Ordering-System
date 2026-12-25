@@ -3,8 +3,6 @@ from django.contrib.auth.models import User
 from products.models import Product, Restaurant
 from orders.models import Order
 
-# Create your models here.
-
 class Review(models.Model):
     RATING_CHOICES = (
         (1, '1 Star'),

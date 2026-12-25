@@ -1,10 +1,7 @@
-"""Comprehensive tests for authentication forms, deferred verification, and views."""
-
 from django.contrib.auth.models import User
 from django.core import mail, signing
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
 from accounts.forms import LoginForm, RegisterForm, ResendVerificationForm
 from accounts.models import Profile
 from accounts.services import (
@@ -18,8 +15,6 @@ from accounts.services import (
 
 
 class RegisterFormValidationTests(TestCase):
-    """Validate every rule enforced during FoodVerse account registration."""
-
     def _valid_data(self, **overrides):
         data = {
             "email": "newuser@example.com",
@@ -87,8 +82,6 @@ class RegisterFormValidationTests(TestCase):
 
 
 class LoginAndResendFormTests(TestCase):
-    """Validate login and resend-verification forms."""
-
     def test_login_form_requires_email_and_password(self):
         self.assertFalse(LoginForm(data={}).is_valid())
         self.assertTrue(
@@ -102,8 +95,6 @@ class LoginAndResendFormTests(TestCase):
 
 
 class DeferredRegistrationServiceTests(TestCase):
-    """Test signed tokens and atomic verified account creation."""
-
     def test_payload_token_roundtrip_and_password_hash(self):
         payload = build_pending_registration_payload(
             email="Alice@Example.com",
@@ -161,8 +152,6 @@ class DeferredRegistrationServiceTests(TestCase):
     DEFAULT_FROM_EMAIL="noreply@foodverse.test",
 )
 class AuthViewFlowTests(TestCase):
-    """End-to-end tests for deferred signup, verification, resend, and login."""
-
     def test_register_does_not_create_db_user_until_verified(self):
         resp = self.client.post(
             reverse("register"),

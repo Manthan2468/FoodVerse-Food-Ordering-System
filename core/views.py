@@ -1,10 +1,7 @@
-"""Views for FoodVerse public pages: home, about, contact, FAQs, zones, and legal."""
-
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.db.models import Q
 from django.shortcuts import redirect, render
-
 from products.models import Category, Product, Restaurant
 from review.models import Review
 
@@ -45,7 +42,6 @@ __all__ = [
 
 
 def home(request):
-    """Render the FoodVerse landing page with featured categories, dishes, and reviews."""
     available_categories = _attach_category_emojis(
         list(Category.objects.all().order_by("id")[:5])
     )
@@ -70,13 +66,11 @@ def home(request):
 
 
 def logout_page(request):
-    """Sign out the current user and redirect to the login page."""
     logout(request)
     return redirect("/login/")
 
 
 def about(request):
-    """Render the About Us page backed by structured data in ``core.content``."""
     context = {
         "page": "About Us",
         "hero": ABOUT_HERO,
@@ -90,7 +84,6 @@ def about(request):
 
 
 def contact(request):
-    """Handle Contact Us form display, validation, and email dispatch."""
     if request.method == "POST":
         form = ContactForm(request.POST)
         if not form.is_valid():
@@ -123,7 +116,6 @@ def contact(request):
 
 
 def faqs(request):
-    """Display searchable and category-filterable FAQs."""
     query = request.GET.get("q", "").strip()
     active_category = request.GET.get("category", "").strip()
 
@@ -151,7 +143,6 @@ def faqs(request):
 
 
 def delivery_zones(request):
-    """Display serviceable delivery zones with area, city, and pincode search."""
     query = request.GET.get("q", "").strip()
     zones = DeliveryZone.objects.filter(is_active=True).order_by("city", "area_name")
     checked = bool(query)
@@ -174,7 +165,6 @@ def delivery_zones(request):
 
 
 def terms_and_conditions(request):
-    """Render Terms & Conditions from structured clauses in ``core.content``."""
     return render(
         request,
         "terms.html",
@@ -187,7 +177,6 @@ def terms_and_conditions(request):
 
 
 def privacy_policy(request):
-    """Render Privacy Policy from structured clauses in ``core.content``."""
     return render(
         request,
         "privacy_policy.html",
