@@ -87,14 +87,22 @@ source .venv/bin/activate
 
 ### 3. Install dependencies
 ```bash
-pip install django pillow
+pip install -r requirements.txt
 ```
 *(Optional: `pip install razorpay` — the app works with or without the SDK using Python's standard library.)*
 
 ### 4. Configure environment variables (`.env`)
-Create a `.env` file in the project root (next to `manage.py`):
+Copy `.env.example` to `.env` in the project root (next to `manage.py`) and fill in your values:
+```bash
+cp .env.example .env
+```
 ```env
-EMAIL_HOST_USER=your-Email-Address
+SECRET_KEY=replace-with-a-strong-random-secret-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+RAZORPAY_KEY_ID=rzp_test_your_key_id
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+EMAIL_HOST_USER=your-email@gmail.com
 EMAIL_HOST_PASSWORD=your-16-char-google-app-password
 ```
 > Use a **Google App Password** (requires 2-Step Verification enabled). If `EMAIL_HOST_PASSWORD` is left blank, Django prints verification emails and links in your terminal.
@@ -143,7 +151,8 @@ Admin panel: **`http://127.0.0.1:8000/admin/`**
 ## 🔒 Security Notes
 
 - Never commit `.env` or real API/SMTP secrets to GitHub (`.env` is listed in `.gitignore`).
-- Before deploying to production, set `DEBUG = False`, configure `ALLOWED_HOSTS`, and move `SECRET_KEY`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET` into environment variables.
+- All sensitive settings (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `EMAIL_HOST_USER`, and `EMAIL_HOST_PASSWORD`) are loaded from environment variables (see `.env.example`).
+- Set `DEBUG=False` and configure `SECRET_KEY` and `ALLOWED_HOSTS` before deploying to production.
 
 ---
 
@@ -157,4 +166,4 @@ Admin panel: **`http://127.0.0.1:8000/admin/`**
 
 ## 📄 License
 
-This project is open source and available for learning and educational use.
+This project is licensed under the [MIT License](LICENSE).
